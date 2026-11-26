@@ -1,0 +1,33 @@
+/* FeeCollectionReports.css - Revenue Collections Styles */
+.collection-progress-container {
+  padding: 0.5rem 0;
+}
+
+.collection-progress-bar {
+  width: 100%;
+  height: 14px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 7px;
+  overflow: hidden;
+  margin-bottom: 1rem;
+}
+
+.collection-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #10b981 0%, #38bdf8 100%);
+  border-radius: 7px;
+  transition: width 0.5s ease-in-out;
+}
+
+.collection-milestones {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: #94a3b8;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.collection-milestones strong {
+  color: #f1f5f9;
+}

@@ -1,0 +1,42 @@
+# PostgreSQL Tuning Configuration for High-Concurrency School ERP
+# Suitable for a 4-Core to 16-Core Server with 8GB to 32GB RAM
+
+# 1. Connection Limits
+max_connections = 300                 # Real backend connections (multiplexed by PgBouncer to 10k clients)
+superuser_reserved_connections = 5
+
+# 2. Memory Allocation
+shared_buffers = 2GB                  # Set to 25% of total system RAM
+effective_cache_size = 6GB            # Set to 75% of total system RAM
+maintenance_work_mem = 512MB
+work_mem = 16MB                       # Per query sort/hash memory (prevents disk spills)
+
+# 3. Write Ahead Log (WAL) & Checkpoints
+wal_buffers = 16MB
+min_wal_size = 1GB
+max_wal_size = 8GB
+checkpoint_completion_target = 0.9    # Spreads checkpoint I/O over time to avoid disk stalls
+checkpoint_timeout = 15min
+
+# 4. Storage & SSD Query Planner Cost
+random_page_cost = 1.1                # Fast random lookups on modern SSD/NVMe storage
+effective_io_concurrency = 200        # Concurrent disk seeks for NVMe drives
+default_statistics_target = 100       # High-accuracy query optimizer statistics
+
+# 5. Background Writer & Vacuuming
+bgwriter_delay = 20ms
+bgwriter_lru_maxpages = 1000
+bgwriter_lru_multiplier = 4.0
+autovacuum = on
+autovacuum_max_workers = 4
+autovacuum_naptime = 1min
+autovacuum_vacuum_scale_factor = 0.05 # Aggressive vacuuming to prevent bloat on high transactions
+autovacuum_analyze_scale_factor = 0.02
+
+# 6. Logging & Query Performance Telemetry
+log_min_duration_statement = 250      # Log any slow query taking > 250ms for performance tuning
+log_checkpoints = on
+log_connections = off                 # Keep off under 10k users to save disk log I/O
+log_disconnections = off
+log_lock_waits = on
+log_temp_files = 0

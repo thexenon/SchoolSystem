@@ -1044,6 +1044,42 @@ function SchoolDashboard({ onNavigate, onLogout }) {
               </button>
               <button
                 type="button"
+                className="school-nav-btn school-nav-btn-highlight"
+                style={{ justifyContent: "space-between", padding: "12px 16px" }}
+                onClick={() => navigateTo("inventory-dashboard")}
+              >
+                <span>📦 Inventory & Asset Management (9 Screens)</span>
+                <span>→</span>
+              </button>
+              <button
+                type="button"
+                className="school-nav-btn school-nav-btn-highlight"
+                style={{ justifyContent: "space-between", padding: "12px 16px" }}
+                onClick={() => navigateTo("announcements")}
+              >
+                <span>📢 Communication & Notifications (7 Screens)</span>
+                <span>→</span>
+              </button>
+              <button
+                type="button"
+                className="school-nav-btn school-nav-btn-highlight"
+                style={{ justifyContent: "space-between", padding: "12px 16px" }}
+                onClick={() => navigateTo("enrollment-reports")}
+              >
+                <span>📊 Reports & Executive Analytics (9 Screens)</span>
+                <span>→</span>
+              </button>
+              <button
+                type="button"
+                className="school-nav-btn school-nav-btn-highlight"
+                style={{ justifyContent: "space-between", padding: "12px 16px" }}
+                onClick={() => navigateTo("system-school-settings")}
+              >
+                <span>🛡️ System Settings, Security & Audit (10 Screens)</span>
+                <span>→</span>
+              </button>
+              <button
+                type="button"
                 className="school-nav-btn"
                 style={{ justifyContent: "space-between", padding: "12px 16px" }}
                 onClick={() => navigateTo("school-settings")}
@@ -1052,6 +1088,7 @@ function SchoolDashboard({ onNavigate, onLogout }) {
                 <span>→</span>
               </button>
             </div>
+
           </div>
         </div>
       </div>

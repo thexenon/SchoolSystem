@@ -272,6 +272,25 @@ export function saveApplicants(data) {
   window.dispatchEvent(new CustomEvent("admissionsDataChanged", { detail: data }));
 }
 
+/**
+ * Sync with PostgreSQL Backend API when online
+ */
+export async function syncWithPostgres() {
+  try {
+    const res = await fetch("http://localhost:5000/api/admissions");
+    if (!res.ok) return null;
+    const remoteData = await res.json();
+    if (Array.isArray(remoteData) && remoteData.length > 0) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(remoteData));
+      window.dispatchEvent(new CustomEvent("admissionsDataChanged", { detail: remoteData }));
+      return { synced: true, count: remoteData.length };
+    }
+  } catch (err) {
+    // Backend offline, seamlessly using localStorage
+    return { synced: false, error: err.message };
+  }
+}
+
 export function getAdmissionsStats() {
   const applicants = getApplicants();
   const total = applicants.length;

@@ -1,0 +1,365 @@
+/* StockMovements.css - Screen 4 Styling */
+
+.smov-page-container {
+  min-height: 100vh;
+  background: radial-gradient(circle at top left, #0d1527, #070a13 80%);
+  color: #e2e8f0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  padding-bottom: 4rem;
+}
+
+.smov-content-wrap {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+.smov-toast {
+  position: fixed;
+  top: 1.5rem;
+  right: 1.5rem;
+  background: rgba(16, 185, 129, 0.95);
+  backdrop-filter: blur(8px);
+  color: #ffffff;
+  padding: 0.85rem 1.4rem;
+  border-radius: 10px;
+  font-weight: 600;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+/* Metrics Row */
+.smov-metrics-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1.25rem;
+  margin-top: 1.8rem;
+  margin-bottom: 1.8rem;
+}
+
+.smov-metric-card {
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 1.2rem 1.4rem;
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  backdrop-filter: blur(12px);
+}
+
+.smov-metric-icon {
+  font-size: 2rem;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 0.6rem;
+  border-radius: 12px;
+}
+
+.smov-metric-num {
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+
+.smov-metric-lbl {
+  font-size: 0.8rem;
+  color: #94a3b8;
+  margin-top: 0.2rem;
+}
+
+/* Workspace Grid */
+.smov-workspace-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+  gap: 1.5rem;
+}
+
+.smov-form-card,
+.smov-ledger-card {
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 18px;
+  padding: 2rem;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
+}
+
+.smov-card-header {
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 1rem;
+}
+
+.smov-tag {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  background: rgba(14, 165, 233, 0.15);
+  color: #38bdf8;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  border-radius: 12px;
+  border: 1px solid rgba(14, 165, 233, 0.3);
+  margin-bottom: 0.4rem;
+}
+
+.smov-card-header h3 {
+  font-size: 1.35rem;
+  color: #ffffff;
+  margin: 0.2rem 0;
+}
+
+.smov-card-header p {
+  font-size: 0.85rem;
+  color: #94a3b8;
+  margin: 0;
+}
+
+/* Type Selector */
+.smov-type-selector {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.8rem;
+  margin-bottom: 1.5rem;
+}
+
+.smov-type-card {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: rgba(30, 41, 59, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 0.8rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.smov-type-card input {
+  display: none;
+}
+
+.smov-type-icon {
+  font-size: 1.4rem;
+}
+
+.smov-type-card strong {
+  display: block;
+  font-size: 0.82rem;
+  color: #ffffff;
+}
+
+.smov-type-card p {
+  font-size: 0.7rem;
+  color: #94a3b8;
+  margin: 0.1rem 0 0;
+}
+
+.type-inflow {
+  border-color: #10b981;
+  background: rgba(16, 185, 129, 0.15);
+}
+
+.type-outflow {
+  border-color: #f59e0b;
+  background: rgba(245, 158, 11, 0.15);
+}
+
+.type-adjust {
+  border-color: #38bdf8;
+  background: rgba(14, 165, 233, 0.15);
+}
+
+/* Fields */
+.smov-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 1.2rem;
+  flex: 1;
+}
+
+.smov-field label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+
+.smov-field input,
+.smov-field select,
+.smov-field textarea {
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  padding: 0.7rem 0.9rem;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  outline: none;
+  font-family: inherit;
+}
+
+.smov-field input:focus,
+.smov-field select:focus,
+.smov-field textarea:focus {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+}
+
+.smov-form-row {
+  display: flex;
+  gap: 1rem;
+}
+
+.smov-item-glance {
+  background: rgba(14, 165, 233, 0.08);
+  border: 1px solid rgba(14, 165, 233, 0.25);
+  border-radius: 8px;
+  padding: 0.8rem 1rem;
+  font-size: 0.82rem;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1.2rem;
+}
+
+.smov-btn-submit {
+  width: 100%;
+  background: linear-gradient(135deg, #0ea5e9, #0284c7);
+  border: none;
+  color: #ffffff;
+  padding: 0.85rem 1.4rem;
+  border-radius: 8px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(14, 165, 233, 0.35);
+  transition: all 0.2s;
+  margin-top: 0.5rem;
+}
+
+.smov-btn-submit:hover {
+  filter: brightness(1.1);
+  transform: translateY(-2px);
+}
+
+/* Ledger Card */
+.smov-ledger-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 1rem;
+}
+
+.smov-ledger-header h3 {
+  margin: 0 0 0.2rem;
+  font-size: 1.25rem;
+  color: #ffffff;
+}
+
+.smov-ledger-header p {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #94a3b8;
+}
+
+.smov-filter-select {
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  padding: 0.5rem 0.8rem;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  outline: none;
+}
+
+.smov-ledger-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  max-height: 580px;
+  overflow-y: auto;
+  padding-right: 0.3rem;
+}
+
+.smov-log-entry {
+  background: rgba(30, 41, 59, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  padding: 1rem;
+}
+
+.smov-log-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.smov-badge {
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.badge-in {
+  background: rgba(16, 185, 129, 0.18);
+  color: #34d399;
+}
+
+.badge-out {
+  background: rgba(239, 68, 68, 0.18);
+  color: #f87171;
+}
+
+.badge-adj {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fbbf24;
+}
+
+.smov-log-item-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.92rem;
+  color: #ffffff;
+  margin-bottom: 0.3rem;
+}
+
+.smov-log-qty {
+  font-size: 1.05rem;
+}
+
+.smov-log-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: #94a3b8;
+  margin-bottom: 0.3rem;
+}
+
+.smov-log-auth {
+  font-size: 0.72rem;
+  color: #64748b;
+  border-top: 1px solid rgba(255, 255, 255, 0.04);
+  padding-top: 0.4rem;
+}
+
+.smov-ledger-empty {
+  text-align: center;
+  padding: 3rem;
+  color: #64748b;
+  font-style: italic;
+}
+
+@media (max-width: 900px) {
+  .smov-workspace-grid {
+    grid-template-columns: 1fr;
+  }
+}

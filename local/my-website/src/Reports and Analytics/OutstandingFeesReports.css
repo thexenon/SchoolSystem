@@ -1,0 +1,143 @@
+/* OutstandingFeesReports.css - Arrears & Debt Recovery Styles */
+.text-yellow {
+  color: #fbbf24;
+}
+
+.aging-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.25rem;
+}
+
+.aging-card {
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 1.35rem;
+  transition: transform 0.2s ease;
+}
+
+.aging-card:hover {
+  transform: translateY(-2px);
+}
+
+.aging-card.risk-low {
+  border-left: 4px solid #38bdf8;
+}
+
+.aging-card.risk-medium {
+  border-left: 4px solid #fbbf24;
+}
+
+.aging-card.risk-high {
+  border-left: 4px solid #ef4444;
+}
+
+.aging-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.aging-top h4 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #f1f5f9;
+}
+
+.risk-pill {
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.risk-pill.risk-low {
+  background: rgba(56, 189, 248, 0.15);
+  color: #38bdf8;
+}
+
+.risk-pill.risk-medium {
+  background: rgba(245, 158, 11, 0.15);
+  color: #fbbf24;
+}
+
+.risk-pill.risk-high {
+  background: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+}
+
+.aging-amount {
+  margin: 0 0 0.35rem 0;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.aging-count {
+  font-size: 0.8rem;
+  color: #94a3b8;
+}
+
+.roster-search-box input {
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  padding: 0.5rem 0.9rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  outline: none;
+  min-width: 240px;
+}
+
+.guardian-cell {
+  display: flex;
+  flex-direction: column;
+}
+
+.guardian-cell strong {
+  color: #f8fafc;
+}
+
+.guardian-cell span {
+  font-size: 0.75rem;
+  color: #94a3b8;
+}
+
+.days-overdue {
+  color: #f87171;
+  font-weight: 700;
+  background: rgba(239, 68, 68, 0.1);
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+}
+
+.followup-tag {
+  background: rgba(56, 189, 248, 0.1);
+  color: #38bdf8;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.btn-reminder-sms {
+  background: rgba(56, 189, 248, 0.15);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  color: #38bdf8;
+  padding: 0.35rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.btn-reminder-sms:hover {
+  background: rgba(56, 189, 248, 0.3);
+  color: #ffffff;
+}

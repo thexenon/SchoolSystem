@@ -216,6 +216,18 @@ function Homepage() {
           <Link to="/admissions-dashboard" className="hub-action-btn hub-action-secondary">
             <span>🏛️</span> Admissions & Enrollment
           </Link>
+          <Link to="/inventory-dashboard" className="hub-action-btn hub-action-secondary">
+            <span>📦</span> Inventory & Asset Management
+          </Link>
+          <Link to="/announcements" className="hub-action-btn hub-action-secondary">
+            <span>📢</span> Communication & Notifications
+          </Link>
+          <Link to="/enrollment-reports" className="hub-action-btn hub-action-secondary">
+            <span>📊</span> Reports & Executive Analytics
+          </Link>
+          <Link to="/system-school-settings" className="hub-action-btn hub-action-secondary">
+            <span>🛡️</span> System Settings & Security
+          </Link>
           <Link to="/school-dashboard" className="hub-action-btn hub-action-secondary">
             <span>🏫</span> School Administration
           </Link>

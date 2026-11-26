@@ -1,0 +1,43 @@
+/* AcademicReports.css - Academic Performance Styles */
+.grade-distribution-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.grade-bar-item {
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  padding: 1.15rem;
+}
+
+.grade-bar-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.6rem;
+  font-size: 0.88rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.grade-tier-label {
+  color: #38bdf8;
+  font-weight: 600;
+  font-size: 0.8rem;
+}
+
+.grade-count {
+  color: #cbd5e1;
+  font-weight: 700;
+}
+
+.rating-pill {
+  background: rgba(16, 185, 129, 0.15);
+  color: #34d399;
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}

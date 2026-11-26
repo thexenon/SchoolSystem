@@ -141,9 +141,53 @@ import {
   AdmissionsReports,
 } from "./Admission and Enrollment";
 import {
+  InventoryDashboard,
+  InventoryList,
+  AddEditItem,
+  StockMovements,
+  SupplierManagement,
+  PurchaseRequests,
+  AssetRegister,
+  MaintenanceRecords,
+  InventoryReports,
+} from "./Inventory and Asset Management";
+import {
+  Announcements,
+  ComposeMessage,
+  NotificationCentre,
+  EmailNotifications,
+  SMSNotifications,
+  NotificationTemplates,
+  CommunicationHistory,
+} from "./Communication and Notifications";
+import {
+  EnrollmentReports,
+  AttendanceReports as AttendanceAnalyticsReports,
+  AcademicReports,
+  FeeCollectionReports,
+  OutstandingFeesReports,
+  StaffReports,
+  AdmissionsReports as AdmissionsAnalyticsReports,
+  CustomReportBuilder,
+  ExportCentre,
+} from "./Reports and Analytics";
+import {
+  SchoolSettings as SystemSchoolSettings,
+  RolePermissionSettings,
+  SecuritySettings,
+  LoginHistory,
+  AuditLogs,
+  IntegrationSettings,
+  ImportExportJobs,
+  BackupStatus,
+  SystemHealth,
+  DataManagement,
+} from "./System Settings Security and Audit";
+import {
   isSchoolAdminAuthenticated,
   logoutSchoolAdmin,
 } from "./Platform Administration/schoolAdminAuth";
+
 
 function ScreenWrapper({ Component }) {
   const navigate = useNavigate();
@@ -384,9 +428,53 @@ function App() {
         <Route path="/admission-letters" element={<ScreenWrapper Component={AdmissionLetters} />} />
         <Route path="/enrollment-confirmation" element={<ScreenWrapper Component={EnrollmentConfirmation} />} />
         <Route path="/admissions-reports" element={<ScreenWrapper Component={AdmissionsReports} />} />
+
+        {/* Module 17: Inventory and Asset Management (9 Screens) */}
+        <Route path="/inventory-dashboard" element={<ScreenWrapper Component={InventoryDashboard} />} />
+        <Route path="/inventory-list" element={<ScreenWrapper Component={InventoryList} />} />
+        <Route path="/inventory-item-edit" element={<ScreenWrapper Component={AddEditItem} />} />
+        <Route path="/stock-movements" element={<ScreenWrapper Component={StockMovements} />} />
+        <Route path="/supplier-management" element={<ScreenWrapper Component={SupplierManagement} />} />
+        <Route path="/purchase-requests" element={<ScreenWrapper Component={PurchaseRequests} />} />
+        <Route path="/asset-register" element={<ScreenWrapper Component={AssetRegister} />} />
+        <Route path="/maintenance-records" element={<ScreenWrapper Component={MaintenanceRecords} />} />
+        <Route path="/inventory-reports" element={<ScreenWrapper Component={InventoryReports} />} />
+
+        {/* Module 18: Communication and Notifications (7 Screens) */}
+        <Route path="/announcements" element={<ScreenWrapper Component={Announcements} />} />
+        <Route path="/compose-message" element={<ScreenWrapper Component={ComposeMessage} />} />
+        <Route path="/notification-centre" element={<ScreenWrapper Component={NotificationCentre} />} />
+        <Route path="/email-notifications" element={<ScreenWrapper Component={EmailNotifications} />} />
+        <Route path="/sms-notifications" element={<ScreenWrapper Component={SMSNotifications} />} />
+        <Route path="/notification-templates" element={<ScreenWrapper Component={NotificationTemplates} />} />
+        <Route path="/communication-history" element={<ScreenWrapper Component={CommunicationHistory} />} />
+
+        {/* Module 19: Reports and Analytics (9 Screens) */}
+        <Route path="/enrollment-reports" element={<ScreenWrapper Component={EnrollmentReports} />} />
+        <Route path="/attendance-analytics-reports" element={<ScreenWrapper Component={AttendanceAnalyticsReports} />} />
+        <Route path="/academic-reports" element={<ScreenWrapper Component={AcademicReports} />} />
+        <Route path="/fee-collection-reports" element={<ScreenWrapper Component={FeeCollectionReports} />} />
+        <Route path="/outstanding-fees-reports" element={<ScreenWrapper Component={OutstandingFeesReports} />} />
+        <Route path="/staff-reports" element={<ScreenWrapper Component={StaffReports} />} />
+        <Route path="/admissions-analytics-reports" element={<ScreenWrapper Component={AdmissionsAnalyticsReports} />} />
+        <Route path="/custom-report-builder" element={<ScreenWrapper Component={CustomReportBuilder} />} />
+        <Route path="/export-centre" element={<ScreenWrapper Component={ExportCentre} />} />
+
+        {/* Module 20: System Settings, Security and Audit (10 Screens) */}
+        <Route path="/system-school-settings" element={<ScreenWrapper Component={SystemSchoolSettings} />} />
+        <Route path="/role-permission-settings" element={<ScreenWrapper Component={RolePermissionSettings} />} />
+        <Route path="/security-settings" element={<ScreenWrapper Component={SecuritySettings} />} />
+        <Route path="/login-history" element={<ScreenWrapper Component={LoginHistory} />} />
+        <Route path="/audit-logs" element={<ScreenWrapper Component={AuditLogs} />} />
+        <Route path="/integration-settings" element={<ScreenWrapper Component={IntegrationSettings} />} />
+        <Route path="/import-export-jobs" element={<ScreenWrapper Component={ImportExportJobs} />} />
+        <Route path="/backup-status" element={<ScreenWrapper Component={BackupStatus} />} />
+        <Route path="/system-health" element={<ScreenWrapper Component={SystemHealth} />} />
+        <Route path="/data-management" element={<ScreenWrapper Component={DataManagement} />} />
       </Routes>
     </BrowserRouter>
   );
 }
+
 
 export default App;
