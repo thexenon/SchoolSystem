@@ -1,5 +1,6 @@
 // Central Data Store for Module 20: System Settings, Security and Audit
 // Provides reactive localStorage caching and seamless sync with PostgreSQL backend
+import { getActiveSchoolId } from "../Platform Administration/schoolAdminAuth";
 
 const STORAGE_KEYS = {
   SCHOOL_SETTINGS: "school_erp_school_settings",
@@ -581,10 +582,16 @@ export const INITIAL_DATA_MANAGEMENT = {
   },
 };
 
-// Helper getter / setter functions with storage & reactive events
-function getStored(key, initialValue) {
+// Helper getter / setter functions with tenant storage & reactive events
+function getTenantKey(key, schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
+  return `${key}_${targetId}`;
+}
+
+function getStored(key, initialValue, schoolId) {
   try {
-    const raw = localStorage.getItem(key);
+    const tenantKey = getTenantKey(key, schoolId);
+    const raw = localStorage.getItem(tenantKey);
     return raw ? JSON.parse(raw) : initialValue;
   } catch (err) {
     console.error(`Error loading ${key} from localStorage:`, err);
@@ -592,105 +599,106 @@ function getStored(key, initialValue) {
   }
 }
 
-function saveStored(key, value) {
+function saveStored(key, value, schoolId) {
   try {
-    localStorage.setItem(key, JSON.stringify(value));
+    const tenantKey = getTenantKey(key, schoolId);
+    localStorage.setItem(tenantKey, JSON.stringify(value));
     window.dispatchEvent(new Event("schoolerp_settings_updated"));
   } catch (err) {
     console.error(`Error saving ${key} to localStorage:`, err);
   }
 }
 
-export function getSchoolSettings() {
-  return getStored(STORAGE_KEYS.SCHOOL_SETTINGS, INITIAL_SCHOOL_SETTINGS);
+export function getSchoolSettings(schoolId) {
+  return getStored(STORAGE_KEYS.SCHOOL_SETTINGS, INITIAL_SCHOOL_SETTINGS, schoolId);
 }
 
-export function saveSchoolSettings(settings) {
-  saveStored(STORAGE_KEYS.SCHOOL_SETTINGS, settings);
+export function saveSchoolSettings(settings, schoolId) {
+  saveStored(STORAGE_KEYS.SCHOOL_SETTINGS, settings, schoolId);
   return settings;
 }
 
-export function getRoles() {
-  return getStored(STORAGE_KEYS.ROLE_PERMISSIONS, INITIAL_ROLES);
+export function getRoles(schoolId) {
+  return getStored(STORAGE_KEYS.ROLE_PERMISSIONS, INITIAL_ROLES, schoolId);
 }
 
-export function saveRoles(roles) {
-  saveStored(STORAGE_KEYS.ROLE_PERMISSIONS, roles);
+export function saveRoles(roles, schoolId) {
+  saveStored(STORAGE_KEYS.ROLE_PERMISSIONS, roles, schoolId);
   return roles;
 }
 
-export function getSecurityPolicies() {
-  return getStored(STORAGE_KEYS.SECURITY_POLICIES, INITIAL_SECURITY_POLICIES);
+export function getSecurityPolicies(schoolId) {
+  return getStored(STORAGE_KEYS.SECURITY_POLICIES, INITIAL_SECURITY_POLICIES, schoolId);
 }
 
-export function saveSecurityPolicies(policies) {
-  saveStored(STORAGE_KEYS.SECURITY_POLICIES, policies);
+export function saveSecurityPolicies(policies, schoolId) {
+  saveStored(STORAGE_KEYS.SECURITY_POLICIES, policies, schoolId);
   return policies;
 }
 
-export function getLoginHistory() {
-  return getStored(STORAGE_KEYS.LOGIN_HISTORY, INITIAL_LOGIN_HISTORY);
+export function getLoginHistory(schoolId) {
+  return getStored(STORAGE_KEYS.LOGIN_HISTORY, INITIAL_LOGIN_HISTORY, schoolId);
 }
 
-export function recordLoginEvent(event) {
-  const history = getLoginHistory();
+export function recordLoginEvent(event, schoolId) {
+  const history = getLoginHistory(schoolId);
   const newEvent = {
     id: `LOG-${Date.now()}`,
     timestamp: new Date().toISOString().replace("T", " ").substring(0, 19),
     ...event,
   };
   const updated = [newEvent, ...history];
-  saveStored(STORAGE_KEYS.LOGIN_HISTORY, updated);
+  saveStored(STORAGE_KEYS.LOGIN_HISTORY, updated, schoolId);
   return updated;
 }
 
-export function getAuditLogs() {
-  return getStored(STORAGE_KEYS.AUDIT_LOGS, INITIAL_AUDIT_LOGS);
+export function getAuditLogs(schoolId) {
+  return getStored(STORAGE_KEYS.AUDIT_LOGS, INITIAL_AUDIT_LOGS, schoolId);
 }
 
-export function recordAuditLog(log) {
-  const logs = getAuditLogs();
+export function recordAuditLog(log, schoolId) {
+  const logs = getAuditLogs(schoolId);
   const newLog = {
     id: `AUD-${Date.now()}`,
     timestamp: new Date().toISOString().replace("T", " ").substring(0, 19),
     ...log,
   };
   const updated = [newLog, ...logs];
-  saveStored(STORAGE_KEYS.AUDIT_LOGS, updated);
+  saveStored(STORAGE_KEYS.AUDIT_LOGS, updated, schoolId);
   return updated;
 }
 
-export function getIntegrations() {
-  return getStored(STORAGE_KEYS.INTEGRATIONS, INITIAL_INTEGRATIONS);
+export function getIntegrations(schoolId) {
+  return getStored(STORAGE_KEYS.INTEGRATIONS, INITIAL_INTEGRATIONS, schoolId);
 }
 
-export function saveIntegrations(integrations) {
-  saveStored(STORAGE_KEYS.INTEGRATIONS, integrations);
+export function saveIntegrations(integrations, schoolId) {
+  saveStored(STORAGE_KEYS.INTEGRATIONS, integrations, schoolId);
   return integrations;
 }
 
-export function getImportExportJobs() {
-  return getStored(STORAGE_KEYS.IMPORT_EXPORT_JOBS, INITIAL_IMPORT_EXPORT_JOBS);
+export function getImportExportJobs(schoolId) {
+  return getStored(STORAGE_KEYS.IMPORT_EXPORT_JOBS, INITIAL_IMPORT_EXPORT_JOBS, schoolId);
 }
 
-export function addImportExportJob(job) {
-  const jobs = getImportExportJobs();
+export function addImportExportJob(job, schoolId) {
+  const jobs = getImportExportJobs(schoolId);
   const newJob = {
     id: `JOB-${Date.now()}`,
     timestamp: new Date().toISOString().replace("T", " ").substring(0, 19),
     ...job,
   };
   const updated = [newJob, ...jobs];
-  saveStored(STORAGE_KEYS.IMPORT_EXPORT_JOBS, updated);
+  saveStored(STORAGE_KEYS.IMPORT_EXPORT_JOBS, updated, schoolId);
   return updated;
 }
 
-export function getBackupStatus() {
-  return getStored(STORAGE_KEYS.BACKUP_STATUS, INITIAL_BACKUP_STATUS);
+export function getBackupStatus(schoolId) {
+  return getStored(STORAGE_KEYS.BACKUP_STATUS, INITIAL_BACKUP_STATUS, schoolId);
 }
 
-export function triggerManualBackup() {
-  const current = getBackupStatus();
+export function triggerManualBackup(schoolId) {
+  const current = getBackupStatus(schoolId);
   const now = new Date();
   const dateStr = now.toISOString().replace("T", " ").substring(0, 19);
   const stamp = now.toISOString().replace(/[-:T]/g, "").substring(0, 14);
@@ -709,32 +717,35 @@ export function triggerManualBackup() {
     backupSizeMb: 49.2,
     snapshots: [newSnapshot, ...current.snapshots],
   };
-  saveStored(STORAGE_KEYS.BACKUP_STATUS, updated);
+  saveStored(STORAGE_KEYS.BACKUP_STATUS, updated, schoolId);
 
   // Also log in audit trail
-  recordAuditLog({
-    userName: "Current Administrator",
-    userRole: "School Administrator",
-    module: "Backups",
-    action: "MANUAL_BACKUP",
-    target: newSnapshot.filename,
-    ipAddress: "197.251.132.45",
-    details: `Created on-demand encrypted database snapshot (${newSnapshot.sizeMb} MB).`,
-    severity: "Medium",
-  });
+  recordAuditLog(
+    {
+      userName: "Current Administrator",
+      userRole: "School Administrator",
+      module: "Backups",
+      action: "MANUAL_BACKUP",
+      target: newSnapshot.filename,
+      ipAddress: "197.251.132.45",
+      details: `Created on-demand encrypted database snapshot (${newSnapshot.sizeMb} MB).`,
+      severity: "Medium",
+    },
+    schoolId
+  );
 
   return updated;
 }
 
-export function getSystemHealth() {
-  return getStored(STORAGE_KEYS.SYSTEM_HEALTH, INITIAL_SYSTEM_HEALTH);
+export function getSystemHealth(schoolId) {
+  return getStored(STORAGE_KEYS.SYSTEM_HEALTH, INITIAL_SYSTEM_HEALTH, schoolId);
 }
 
-export function getDataManagement() {
-  return getStored(STORAGE_KEYS.DATA_MANAGEMENT, INITIAL_DATA_MANAGEMENT);
+export function getDataManagement(schoolId) {
+  return getStored(STORAGE_KEYS.DATA_MANAGEMENT, INITIAL_DATA_MANAGEMENT, schoolId);
 }
 
-export function saveDataManagement(data) {
-  saveStored(STORAGE_KEYS.DATA_MANAGEMENT, data);
+export function saveDataManagement(data, schoolId) {
+  saveStored(STORAGE_KEYS.DATA_MANAGEMENT, data, schoolId);
   return data;
 }

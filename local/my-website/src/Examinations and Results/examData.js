@@ -1,5 +1,6 @@
 // Module 8: Examinations and Results Central Data Store
 // Currency standard: Ghanaian Cedi (GH₵) where applicable (e.g., remarking fees, exam certification)
+import { getActiveSchoolId } from "../Platform Administration/schoolAdminAuth";
 
 export const DEFAULT_GRADING_SCALES = [
   {
@@ -559,76 +560,90 @@ export const INITIAL_RESULTS_CORRECTIONS = [
   },
 ];
 
-// Helper functions for persistent state and CRUD operations
+// Helper functions for persistent state and CRUD operations - Scoped by active school tenant
 const EXAM_STORAGE_KEY = "sms_module8_assessments";
 const MARKS_STORAGE_KEY = "sms_module8_marks";
 const CORRECTIONS_STORAGE_KEY = "sms_module8_corrections";
 const SCHEDULE_STORAGE_KEY = "sms_module8_schedule";
 const GRADING_STORAGE_KEY = "sms_module8_grading";
 
-export function getAssessments() {
+export function getAssessments(schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
   try {
-    const data = localStorage.getItem(EXAM_STORAGE_KEY);
-    return data ? JSON.parse(data) : INITIAL_ASSESSMENTS;
+    const data = localStorage.getItem(`${EXAM_STORAGE_KEY}_${targetId}`);
+    if (data) return JSON.parse(data);
+    return INITIAL_ASSESSMENTS.filter((a) => !a.schoolId || a.schoolId === targetId);
   } catch {
-    return INITIAL_ASSESSMENTS;
+    return INITIAL_ASSESSMENTS.filter((a) => !a.schoolId || a.schoolId === targetId);
   }
 }
 
-export function saveAssessments(list) {
-  localStorage.setItem(EXAM_STORAGE_KEY, JSON.stringify(list));
+export function saveAssessments(list, schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
+  localStorage.setItem(`${EXAM_STORAGE_KEY}_${targetId}`, JSON.stringify(list));
 }
 
-export function getMarks() {
+export function getMarks(schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
   try {
-    const data = localStorage.getItem(MARKS_STORAGE_KEY);
-    return data ? JSON.parse(data) : INITIAL_STUDENT_MARKS;
+    const data = localStorage.getItem(`${MARKS_STORAGE_KEY}_${targetId}`);
+    if (data) return JSON.parse(data);
+    return INITIAL_STUDENT_MARKS.filter((m) => !m.schoolId || m.schoolId === targetId);
   } catch {
-    return INITIAL_STUDENT_MARKS;
+    return INITIAL_STUDENT_MARKS.filter((m) => !m.schoolId || m.schoolId === targetId);
   }
 }
 
-export function saveMarks(list) {
-  localStorage.setItem(MARKS_STORAGE_KEY, JSON.stringify(list));
+export function saveMarks(list, schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
+  localStorage.setItem(`${MARKS_STORAGE_KEY}_${targetId}`, JSON.stringify(list));
 }
 
-export function getExamSchedules() {
+export function getExamSchedules(schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
   try {
-    const data = localStorage.getItem(SCHEDULE_STORAGE_KEY);
-    return data ? JSON.parse(data) : INITIAL_EXAM_SCHEDULE;
+    const data = localStorage.getItem(`${SCHEDULE_STORAGE_KEY}_${targetId}`);
+    if (data) return JSON.parse(data);
+    return INITIAL_EXAM_SCHEDULE.filter((s) => !s.schoolId || s.schoolId === targetId);
   } catch {
-    return INITIAL_EXAM_SCHEDULE;
+    return INITIAL_EXAM_SCHEDULE.filter((s) => !s.schoolId || s.schoolId === targetId);
   }
 }
 
-export function saveExamSchedules(list) {
-  localStorage.setItem(SCHEDULE_STORAGE_KEY, JSON.stringify(list));
+export function saveExamSchedules(list, schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
+  localStorage.setItem(`${SCHEDULE_STORAGE_KEY}_${targetId}`, JSON.stringify(list));
 }
 
-export function getCorrections() {
+export function getCorrections(schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
   try {
-    const data = localStorage.getItem(CORRECTIONS_STORAGE_KEY);
-    return data ? JSON.parse(data) : INITIAL_RESULTS_CORRECTIONS;
+    const data = localStorage.getItem(`${CORRECTIONS_STORAGE_KEY}_${targetId}`);
+    if (data) return JSON.parse(data);
+    return INITIAL_RESULTS_CORRECTIONS.filter((c) => !c.schoolId || c.schoolId === targetId);
   } catch {
-    return INITIAL_RESULTS_CORRECTIONS;
+    return INITIAL_RESULTS_CORRECTIONS.filter((c) => !c.schoolId || c.schoolId === targetId);
   }
 }
 
-export function saveCorrections(list) {
-  localStorage.setItem(CORRECTIONS_STORAGE_KEY, JSON.stringify(list));
+export function saveCorrections(list, schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
+  localStorage.setItem(`${CORRECTIONS_STORAGE_KEY}_${targetId}`, JSON.stringify(list));
 }
 
-export function getGradingScales() {
+export function getGradingScales(schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
   try {
-    const data = localStorage.getItem(GRADING_STORAGE_KEY);
+    const data = localStorage.getItem(`${GRADING_STORAGE_KEY}_${targetId}`);
     return data ? JSON.parse(data) : DEFAULT_GRADING_SCALES;
   } catch {
     return DEFAULT_GRADING_SCALES;
   }
 }
 
-export function saveGradingScales(list) {
-  localStorage.setItem(GRADING_STORAGE_KEY, JSON.stringify(list));
+export function saveGradingScales(list, schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
+  localStorage.setItem(`${GRADING_STORAGE_KEY}_${targetId}`, JSON.stringify(list));
 }
 
 export function calculateWassceGrade(score) {

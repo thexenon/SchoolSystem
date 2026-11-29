@@ -3,12 +3,14 @@ import pool from "../db.js";
 
 const router = express.Router();
 
-// GET all applicants (with optional query filter: status, grade, stream)
+// GET all applicants (strictly scoped to the authenticated tenant school)
 router.get("/", async (req, res) => {
   try {
+    const schoolId = req.schoolId || "SCH-001";
     const { status, grade, stream } = req.query;
-    let query = "SELECT * FROM admissions_applicants WHERE 1=1";
-    const params = [];
+
+    let query = "SELECT * FROM admissions_applicants WHERE school_id = $1";
+    const params = [schoolId];
 
     if (status && status !== "All") {
       params.push(status);
@@ -29,6 +31,7 @@ router.get("/", async (req, res) => {
     // Map database snake_case columns back to frontend camelCase
     const formatted = result.rows.map((row) => ({
       id: row.id,
+      schoolId: row.school_id,
       fullName: row.full_name,
       firstName: row.first_name,
       lastName: row.last_name,
@@ -66,15 +69,16 @@ router.get("/", async (req, res) => {
   }
 });
 
-// GET statistics
+// GET statistics (strictly scoped to the authenticated tenant school)
 router.get("/stats", async (req, res) => {
   try {
-    const totalRes = await pool.query("SELECT COUNT(*) FROM admissions_applicants");
-    const acceptedRes = await pool.query("SELECT COUNT(*) FROM admissions_applicants WHERE status = 'Accepted'");
-    const inReviewRes = await pool.query("SELECT COUNT(*) FROM admissions_applicants WHERE status IN ('Pending Review', 'Under Review')");
-    const waitlistedRes = await pool.query("SELECT COUNT(*) FROM admissions_applicants WHERE status = 'Waitlisted'");
-    const enrolledRes = await pool.query("SELECT COUNT(*) FROM admissions_applicants WHERE enrollment->>'status' = 'Enrolled'");
-    const paidFeesRes = await pool.query("SELECT COUNT(*) FROM admissions_applicants WHERE application_fee_paid = true");
+    const schoolId = req.schoolId || "SCH-001";
+    const totalRes = await pool.query("SELECT COUNT(*) FROM admissions_applicants WHERE school_id = $1", [schoolId]);
+    const acceptedRes = await pool.query("SELECT COUNT(*) FROM admissions_applicants WHERE school_id = $1 AND status = 'Accepted'", [schoolId]);
+    const inReviewRes = await pool.query("SELECT COUNT(*) FROM admissions_applicants WHERE school_id = $1 AND status IN ('Pending Review', 'Under Review')", [schoolId]);
+    const waitlistedRes = await pool.query("SELECT COUNT(*) FROM admissions_applicants WHERE school_id = $1 AND status = 'Waitlisted'", [schoolId]);
+    const enrolledRes = await pool.query("SELECT COUNT(*) FROM admissions_applicants WHERE school_id = $1 AND enrollment->>'status' = 'Enrolled'", [schoolId]);
+    const paidFeesRes = await pool.query("SELECT COUNT(*) FROM admissions_applicants WHERE school_id = $1 AND application_fee_paid = true", [schoolId]);
 
     const total = parseInt(totalRes.rows[0].count, 10);
     const accepted = parseInt(acceptedRes.rows[0].count, 10);
@@ -85,6 +89,7 @@ router.get("/stats", async (req, res) => {
     const totalRevenueCedi = paidFees * 250;
 
     res.json({
+      schoolId,
       total,
       accepted,
       underReview,
@@ -97,17 +102,19 @@ router.get("/stats", async (req, res) => {
   }
 });
 
-// GET single applicant by ID
+// GET single applicant by ID (scoped to school)
 router.get("/:id", async (req, res) => {
   try {
     const { id } = req.params;
-    const result = await pool.query("SELECT * FROM admissions_applicants WHERE id = $1", [id]);
+    const schoolId = req.schoolId || "SCH-001";
+    const result = await pool.query("SELECT * FROM admissions_applicants WHERE id = $1 AND school_id = $2", [id, schoolId]);
     if (result.rows.length === 0) {
-      return res.status(404).json({ error: "Applicant not found" });
+      return res.status(404).json({ error: "Applicant not found in this school" });
     }
     const row = result.rows[0];
     res.json({
       id: row.id,
+      schoolId: row.school_id,
       fullName: row.full_name,
       firstName: row.first_name,
       lastName: row.last_name,
@@ -142,9 +149,10 @@ router.get("/:id", async (req, res) => {
   }
 });
 
-// POST new applicant (from ApplicationForm.jsx)
+// POST new applicant (saves with authenticated schoolId)
 router.post("/", async (req, res) => {
   try {
+    const targetSchoolId = req.body.schoolId || req.schoolId || "SCH-001";
     const {
       id,
       fullName,
@@ -179,12 +187,13 @@ router.post("/", async (req, res) => {
         guardian_phone, guardian_email, address, application_fee_paid,
         application_fee_amount, fee_receipt, status, documents
       )
-      VALUES ($1, 'SCH-001', $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, true, 'GH₵250.00', $20, 'Pending Review', $21)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, true, 'GH₵250.00', $21, 'Pending Review', $22)
       RETURNING *;
     `;
 
     const values = [
       appId,
+      targetSchoolId,
       fullName || `${firstName} ${lastName}`,
       firstName,
       lastName,
@@ -219,17 +228,18 @@ router.post("/", async (req, res) => {
 router.put("/:id/review", async (req, res) => {
   try {
     const { id } = req.params;
+    const schoolId = req.schoolId || "SCH-001";
     const { reviewScores, status } = req.body;
 
     const query = `
       UPDATE admissions_applicants
       SET review_scores = $1, status = COALESCE($2, status)
-      WHERE id = $3
+      WHERE id = $3 AND school_id = $4
       RETURNING *;
     `;
-    const result = await pool.query(query, [JSON.stringify(reviewScores), status, id]);
+    const result = await pool.query(query, [JSON.stringify(reviewScores), status, id, schoolId]);
     if (result.rows.length === 0) {
-      return res.status(404).json({ error: "Applicant not found" });
+      return res.status(404).json({ error: "Applicant not found for this school" });
     }
     res.json({ message: "Review scores recorded in database", applicant: result.rows[0] });
   } catch (err) {
@@ -241,17 +251,18 @@ router.put("/:id/review", async (req, res) => {
 router.put("/:id/decision", async (req, res) => {
   try {
     const { id } = req.params;
+    const schoolId = req.schoolId || "SCH-001";
     const { admissionDecision, status } = req.body;
 
     const query = `
       UPDATE admissions_applicants
       SET admission_decision = $1, status = $2
-      WHERE id = $3
+      WHERE id = $3 AND school_id = $4
       RETURNING *;
     `;
-    const result = await pool.query(query, [JSON.stringify(admissionDecision), status, id]);
+    const result = await pool.query(query, [JSON.stringify(admissionDecision), status, id, schoolId]);
     if (result.rows.length === 0) {
-      return res.status(404).json({ error: "Applicant not found" });
+      return res.status(404).json({ error: "Applicant not found for this school" });
     }
     res.json({ message: "Admission decision recorded in database", applicant: result.rows[0] });
   } catch (err) {
@@ -263,34 +274,36 @@ router.put("/:id/decision", async (req, res) => {
 router.post("/:id/enroll", async (req, res) => {
   try {
     const { id } = req.params;
+    const schoolId = req.schoolId || "SCH-001";
     const { enrollment } = req.body;
 
-    const applicantRes = await pool.query("SELECT * FROM admissions_applicants WHERE id = $1", [id]);
+    const applicantRes = await pool.query("SELECT * FROM admissions_applicants WHERE id = $1 AND school_id = $2", [id, schoolId]);
     if (applicantRes.rows.length === 0) {
-      return res.status(404).json({ error: "Applicant not found" });
+      return res.status(404).json({ error: "Applicant not found for this school" });
     }
 
     const app = applicantRes.rows[0];
 
     // 1. Update applicant enrollment field
     await pool.query(
-      "UPDATE admissions_applicants SET enrollment = $1, status = 'Accepted' WHERE id = $2",
-      [JSON.stringify(enrollment), id]
+      "UPDATE admissions_applicants SET enrollment = $1, status = 'Accepted' WHERE id = $2 AND school_id = $3",
+      [JSON.stringify(enrollment), id, schoolId]
     );
 
-    // 2. Insert as permanent student in students table
+    // 2. Insert as permanent student in students table with school_id
     const stuQuery = `
       INSERT INTO students (
         id, school_id, full_name, gender, dob, nationality, grade_level, stream,
         roll_number, residential_address, boarding_status, status
       )
-      VALUES ($1, 'SCH-001', $2, $3, $4, $5, $6, $7, $8, $9, $10, 'Active')
-      ON CONFLICT (id) DO UPDATE SET status = 'Active'
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 'Active')
+      ON CONFLICT (id) DO UPDATE SET status = 'Active', school_id = EXCLUDED.school_id
       RETURNING *;
     `;
 
     const stuValues = [
       enrollment.generatedStudentId,
+      app.school_id || schoolId,
       app.full_name,
       app.gender,
       app.dob,

@@ -1,7 +1,7 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import AttendanceNav from "./AttendanceNav";
 import "./TakeAttendance.css";
-import { INITIAL_STUDENT_ATTENDANCE } from "./attendanceData";
+import { getStudentAttendance } from "./attendanceData";
 import { STREAMS_LIST } from "../Academic Structure/academicData";
 import SpinningWordsBackground from "../components/SpinningWordsBackground";
 import MotivationQuoteWidget from "../components/MotivationQuoteWidget";
@@ -10,8 +10,16 @@ export default function TakeAttendance({ onNavigate }) {
   const [selectedStream, setSelectedStream] = useState("Grade 11-A (General Science & STEM)");
   const [selectedDate, setSelectedDate] = useState("2026-11-12");
   const [sessionPeriod, setSessionPeriod] = useState("Morning Assembly & Roll Call");
-  const [attendanceList, setAttendanceList] = useState(INITIAL_STUDENT_ATTENDANCE);
+  const [attendanceList, setAttendanceList] = useState(() => getStudentAttendance());
   const [toastMessage, setToastMessage] = useState(null);
+
+  useEffect(() => {
+    const handleSchoolChanged = () => {
+      setAttendanceList(getStudentAttendance());
+    };
+    window.addEventListener("activeSchoolChanged", handleSchoolChanged);
+    return () => window.removeEventListener("activeSchoolChanged", handleSchoolChanged);
+  }, []);
 
   const showToast = (msg) => {
     setToastMessage(msg);

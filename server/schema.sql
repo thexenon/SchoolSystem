@@ -125,6 +125,7 @@ CREATE TABLE IF NOT EXISTS admissions_applicants (
 -- 8. Attendance Records
 CREATE TABLE IF NOT EXISTS attendance_records (
     id SERIAL PRIMARY KEY,
+    school_id VARCHAR(50) REFERENCES schools(id) ON DELETE CASCADE,
     student_id VARCHAR(50) REFERENCES students(id) ON DELETE CASCADE,
     attendance_date DATE NOT NULL,
     status VARCHAR(20) NOT NULL, -- 'Present', 'Late', 'Absent', 'Excused'
@@ -138,6 +139,7 @@ CREATE TABLE IF NOT EXISTS attendance_records (
 -- 9. Examination Results & Marks
 CREATE TABLE IF NOT EXISTS examination_results (
     id SERIAL PRIMARY KEY,
+    school_id VARCHAR(50) REFERENCES schools(id) ON DELETE CASCADE,
     student_id VARCHAR(50) REFERENCES students(id) ON DELETE CASCADE,
     subject VARCHAR(100) NOT NULL,
     exam_term VARCHAR(50) NOT NULL, -- 'Term 1 2026/2027'
@@ -167,6 +169,7 @@ CREATE TABLE IF NOT EXISTS fee_invoices (
 
 CREATE TABLE IF NOT EXISTS fee_payments (
     id VARCHAR(50) PRIMARY KEY, -- 'RCP-2026-8801'
+    school_id VARCHAR(50) REFERENCES schools(id) ON DELETE CASCADE,
     invoice_id VARCHAR(50) REFERENCES fee_invoices(id) ON DELETE SET NULL,
     student_id VARCHAR(50) REFERENCES students(id) ON DELETE CASCADE,
     amount_paid NUMERIC(10,2) NOT NULL,
@@ -193,6 +196,7 @@ CREATE TABLE IF NOT EXISTS assignments (
 
 CREATE TABLE IF NOT EXISTS student_submissions (
     id VARCHAR(50) PRIMARY KEY,
+    school_id VARCHAR(50) REFERENCES schools(id) ON DELETE CASCADE,
     assignment_id VARCHAR(50) REFERENCES assignments(id) ON DELETE CASCADE,
     student_id VARCHAR(50) REFERENCES students(id) ON DELETE CASCADE,
     submission_date TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
@@ -206,6 +210,7 @@ CREATE TABLE IF NOT EXISTS student_submissions (
 -- 12. Inventory and Asset Management (Module 17)
 CREATE TABLE IF NOT EXISTS suppliers (
     id VARCHAR(50) PRIMARY KEY,
+    school_id VARCHAR(50) REFERENCES schools(id) ON DELETE CASCADE,
     name VARCHAR(255) NOT NULL,
     category VARCHAR(100),
     contact_person VARCHAR(150),
@@ -222,6 +227,7 @@ CREATE TABLE IF NOT EXISTS suppliers (
 
 CREATE TABLE IF NOT EXISTS inventory_items (
     id VARCHAR(50) PRIMARY KEY,
+    school_id VARCHAR(50) REFERENCES schools(id) ON DELETE CASCADE,
     name VARCHAR(255) NOT NULL,
     category VARCHAR(100) NOT NULL,
     sku VARCHAR(100) UNIQUE NOT NULL,
@@ -240,6 +246,7 @@ CREATE TABLE IF NOT EXISTS inventory_items (
 
 CREATE TABLE IF NOT EXISTS inventory_assets (
     id VARCHAR(50) PRIMARY KEY,
+    school_id VARCHAR(50) REFERENCES schools(id) ON DELETE CASCADE,
     asset_tag VARCHAR(100) UNIQUE NOT NULL,
     name VARCHAR(255) NOT NULL,
     category VARCHAR(100) NOT NULL,
@@ -258,6 +265,7 @@ CREATE TABLE IF NOT EXISTS inventory_assets (
 
 CREATE TABLE IF NOT EXISTS stock_movements (
     id VARCHAR(50) PRIMARY KEY,
+    school_id VARCHAR(50) REFERENCES schools(id) ON DELETE CASCADE,
     date DATE NOT NULL,
     item_id VARCHAR(50) REFERENCES inventory_items(id) ON DELETE CASCADE,
     item_name VARCHAR(255) NOT NULL,
@@ -275,6 +283,7 @@ CREATE TABLE IF NOT EXISTS stock_movements (
 
 CREATE TABLE IF NOT EXISTS purchase_requests (
     id VARCHAR(50) PRIMARY KEY,
+    school_id VARCHAR(50) REFERENCES schools(id) ON DELETE CASCADE,
     title VARCHAR(255) NOT NULL,
     department VARCHAR(100) NOT NULL,
     requester VARCHAR(150) NOT NULL,
@@ -290,6 +299,7 @@ CREATE TABLE IF NOT EXISTS purchase_requests (
 
 CREATE TABLE IF NOT EXISTS maintenance_records (
     id VARCHAR(50) PRIMARY KEY,
+    school_id VARCHAR(50) REFERENCES schools(id) ON DELETE CASCADE,
     asset_id VARCHAR(50) REFERENCES inventory_assets(id) ON DELETE CASCADE,
     asset_tag VARCHAR(100) NOT NULL,
     asset_name VARCHAR(255) NOT NULL,
@@ -361,6 +371,7 @@ CREATE TABLE IF NOT EXISTS timetable_slots (
 -- 15. Staff & Faculty Attendance
 CREATE TABLE IF NOT EXISTS staff_attendance (
     id SERIAL PRIMARY KEY,
+    school_id VARCHAR(50) REFERENCES schools(id) ON DELETE CASCADE,
     staff_id VARCHAR(50) NOT NULL,
     staff_name VARCHAR(150) NOT NULL,
     role VARCHAR(50) DEFAULT 'Teacher',
@@ -399,6 +410,7 @@ CREATE TABLE IF NOT EXISTS school_calendar_events (
 
 CREATE TABLE IF NOT EXISTS parent_enquiries (
     id VARCHAR(50) PRIMARY KEY,
+    school_id VARCHAR(50) REFERENCES schools(id) ON DELETE CASCADE,
     parent_id VARCHAR(50) NOT NULL,
     parent_name VARCHAR(150) NOT NULL,
     student_name VARCHAR(150) NOT NULL,
@@ -699,6 +711,26 @@ CREATE INDEX IF NOT EXISTS idx_audit_module ON system_audit_trail(module);
 CREATE INDEX IF NOT EXISTS idx_audit_severity ON system_audit_trail(severity);
 CREATE INDEX IF NOT EXISTS idx_login_history_email ON security_login_history(email);
 CREATE INDEX IF NOT EXISTS idx_login_history_ip ON security_login_history(ip_address);
+
+-- Multi-Tenant Isolation Indexes (High-Speed Filtering by Tenant School)
+CREATE INDEX IF NOT EXISTS idx_students_school ON students(school_id);
+CREATE INDEX IF NOT EXISTS idx_attendance_school ON attendance_records(school_id);
+CREATE INDEX IF NOT EXISTS idx_exam_results_school ON examination_results(school_id);
+CREATE INDEX IF NOT EXISTS idx_fee_invoices_school ON fee_invoices(school_id);
+CREATE INDEX IF NOT EXISTS idx_fee_payments_school ON fee_payments(school_id);
+CREATE INDEX IF NOT EXISTS idx_inventory_items_school ON inventory_items(school_id);
+CREATE INDEX IF NOT EXISTS idx_inventory_assets_school ON inventory_assets(school_id);
+CREATE INDEX IF NOT EXISTS idx_suppliers_school ON suppliers(school_id);
+CREATE INDEX IF NOT EXISTS idx_classes_school ON classes(school_id);
+CREATE INDEX IF NOT EXISTS idx_teachers_school ON teachers(school_id);
+CREATE INDEX IF NOT EXISTS idx_departments_school ON departments(school_id);
+CREATE INDEX IF NOT EXISTS idx_subjects_school ON subjects(school_id);
+CREATE INDEX IF NOT EXISTS idx_rooms_school ON rooms(school_id);
+CREATE INDEX IF NOT EXISTS idx_timetable_school ON timetable_slots(school_id);
+CREATE INDEX IF NOT EXISTS idx_communication_school ON communication_messages(school_id);
+CREATE INDEX IF NOT EXISTS idx_settings_school ON school_system_settings(school_id);
+CREATE INDEX IF NOT EXISTS idx_staff_attendance_school ON staff_attendance(school_id);
+CREATE INDEX IF NOT EXISTS idx_parent_enquiries_school ON parent_enquiries(school_id);
 
 
 

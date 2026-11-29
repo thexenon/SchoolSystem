@@ -1,5 +1,6 @@
 // Centralized Data Service for Module 18: Communication and Notifications
 // Standardized in Ghanaian Cedi (GH₵)
+import { getActiveSchoolId } from "../Platform Administration/schoolAdminAuth";
 
 export const INITIAL_ANNOUNCEMENTS = [
   {
@@ -437,127 +438,148 @@ const STORAGE_KEYS = {
   SMS_GATEWAY: "school_sms_gateway_db",
 };
 
-// Initialization and helper functions
-export function getStoredAnnouncements() {
+// Initialization and helper functions - Scoped by active school tenant
+export function getStoredAnnouncements(schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
   try {
-    const raw = localStorage.getItem(STORAGE_KEYS.ANNOUNCEMENTS);
-    return raw ? JSON.parse(raw) : INITIAL_ANNOUNCEMENTS;
+    const raw = localStorage.getItem(`${STORAGE_KEYS.ANNOUNCEMENTS}_${targetId}`);
+    if (raw) return JSON.parse(raw);
+    return INITIAL_ANNOUNCEMENTS.filter((a) => !a.schoolId || a.schoolId === targetId);
   } catch (e) {
-    return INITIAL_ANNOUNCEMENTS;
+    return INITIAL_ANNOUNCEMENTS.filter((a) => !a.schoolId || a.schoolId === targetId);
   }
 }
 
-export function saveAnnouncements(list) {
+export function saveAnnouncements(list, schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
   try {
-    localStorage.setItem(STORAGE_KEYS.ANNOUNCEMENTS, JSON.stringify(list));
+    localStorage.setItem(`${STORAGE_KEYS.ANNOUNCEMENTS}_${targetId}`, JSON.stringify(list));
     window.dispatchEvent(new Event("schoolsystem_announcements_updated"));
   } catch (e) {
     console.error("Failed to save announcements", e);
   }
 }
 
-export function getStoredMessages() {
+export function getStoredMessages(schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
   try {
-    const raw = localStorage.getItem(STORAGE_KEYS.MESSAGES);
-    return raw ? JSON.parse(raw) : INITIAL_MESSAGES;
+    const raw = localStorage.getItem(`${STORAGE_KEYS.MESSAGES}_${targetId}`);
+    if (raw) return JSON.parse(raw);
+    return INITIAL_MESSAGES.filter((m) => !m.schoolId || m.schoolId === targetId);
   } catch (e) {
-    return INITIAL_MESSAGES;
+    return INITIAL_MESSAGES.filter((m) => !m.schoolId || m.schoolId === targetId);
   }
 }
 
-export function saveMessages(list) {
+export function saveMessages(list, schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
   try {
-    localStorage.setItem(STORAGE_KEYS.MESSAGES, JSON.stringify(list));
+    localStorage.setItem(`${STORAGE_KEYS.MESSAGES}_${targetId}`, JSON.stringify(list));
     window.dispatchEvent(new Event("schoolsystem_messages_updated"));
   } catch (e) {
     console.error("Failed to save messages", e);
   }
 }
 
-export function getStoredNotifications() {
+export function getStoredNotifications(schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
   try {
-    const raw = localStorage.getItem(STORAGE_KEYS.NOTIFICATIONS);
-    return raw ? JSON.parse(raw) : INITIAL_NOTIFICATIONS;
+    const raw = localStorage.getItem(`${STORAGE_KEYS.NOTIFICATIONS}_${targetId}`);
+    if (raw) return JSON.parse(raw);
+    return INITIAL_NOTIFICATIONS.filter((n) => !n.schoolId || n.schoolId === targetId);
   } catch (e) {
-    return INITIAL_NOTIFICATIONS;
+    return INITIAL_NOTIFICATIONS.filter((n) => !n.schoolId || n.schoolId === targetId);
   }
 }
 
-export function saveNotifications(list) {
+export function saveNotifications(list, schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
   try {
-    localStorage.setItem(STORAGE_KEYS.NOTIFICATIONS, JSON.stringify(list));
+    localStorage.setItem(`${STORAGE_KEYS.NOTIFICATIONS}_${targetId}`, JSON.stringify(list));
     window.dispatchEvent(new Event("schoolsystem_notifications_updated"));
   } catch (e) {
     console.error("Failed to save notifications", e);
   }
 }
 
-export function getStoredEmailLogs() {
+export function getStoredEmailLogs(schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
   try {
-    const raw = localStorage.getItem(STORAGE_KEYS.EMAIL_LOGS);
-    return raw ? JSON.parse(raw) : INITIAL_EMAIL_LOGS;
+    const raw = localStorage.getItem(`${STORAGE_KEYS.EMAIL_LOGS}_${targetId}`);
+    if (raw) return JSON.parse(raw);
+    return INITIAL_EMAIL_LOGS.filter((e) => !e.schoolId || e.schoolId === targetId);
   } catch (e) {
-    return INITIAL_EMAIL_LOGS;
+    return INITIAL_EMAIL_LOGS.filter((e) => !e.schoolId || e.schoolId === targetId);
   }
 }
 
-export function saveEmailLogs(list) {
+export function saveEmailLogs(list, schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
   try {
-    localStorage.setItem(STORAGE_KEYS.EMAIL_LOGS, JSON.stringify(list));
+    localStorage.setItem(`${STORAGE_KEYS.EMAIL_LOGS}_${targetId}`, JSON.stringify(list));
     window.dispatchEvent(new Event("schoolsystem_emails_updated"));
   } catch (e) {
     console.error("Failed to save email logs", e);
   }
 }
 
-export function getStoredSmsLogs() {
+export function getStoredSmsLogs(schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
   try {
-    const raw = localStorage.getItem(STORAGE_KEYS.SMS_LOGS);
-    return raw ? JSON.parse(raw) : INITIAL_SMS_LOGS;
+    const raw = localStorage.getItem(`${STORAGE_KEYS.SMS_LOGS}_${targetId}`);
+    if (raw) return JSON.parse(raw);
+    return INITIAL_SMS_LOGS.filter((s) => !s.schoolId || s.schoolId === targetId);
   } catch (e) {
-    return INITIAL_SMS_LOGS;
+    return INITIAL_SMS_LOGS.filter((s) => !s.schoolId || s.schoolId === targetId);
   }
 }
 
-export function saveSmsLogs(list) {
+export function saveSmsLogs(list, schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
   try {
-    localStorage.setItem(STORAGE_KEYS.SMS_LOGS, JSON.stringify(list));
+    localStorage.setItem(`${STORAGE_KEYS.SMS_LOGS}_${targetId}`, JSON.stringify(list));
     window.dispatchEvent(new Event("schoolsystem_sms_updated"));
   } catch (e) {
     console.error("Failed to save SMS logs", e);
   }
 }
 
-export function getStoredTemplates() {
+export function getStoredTemplates(schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
   try {
-    const raw = localStorage.getItem(STORAGE_KEYS.TEMPLATES);
-    return raw ? JSON.parse(raw) : INITIAL_TEMPLATES;
+    const raw = localStorage.getItem(`${STORAGE_KEYS.TEMPLATES}_${targetId}`);
+    if (raw) return JSON.parse(raw);
+    return INITIAL_TEMPLATES.filter((t) => !t.schoolId || t.schoolId === targetId);
   } catch (e) {
-    return INITIAL_TEMPLATES;
+    return INITIAL_TEMPLATES.filter((t) => !t.schoolId || t.schoolId === targetId);
   }
 }
 
-export function saveTemplates(list) {
+export function saveTemplates(list, schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
   try {
-    localStorage.setItem(STORAGE_KEYS.TEMPLATES, JSON.stringify(list));
+    localStorage.setItem(`${STORAGE_KEYS.TEMPLATES}_${targetId}`, JSON.stringify(list));
     window.dispatchEvent(new Event("schoolsystem_templates_updated"));
   } catch (e) {
     console.error("Failed to save templates", e);
   }
 }
 
-export function getStoredCommHistory() {
+export function getStoredCommHistory(schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
   try {
-    const raw = localStorage.getItem(STORAGE_KEYS.COMM_HISTORY);
-    return raw ? JSON.parse(raw) : INITIAL_COMMUNICATION_HISTORY;
+    const raw = localStorage.getItem(`${STORAGE_KEYS.COMM_HISTORY}_${targetId}`);
+    if (raw) return JSON.parse(raw);
+    return INITIAL_COMMUNICATION_HISTORY.filter((c) => !c.schoolId || c.schoolId === targetId);
   } catch (e) {
-    return INITIAL_COMMUNICATION_HISTORY;
+    return INITIAL_COMMUNICATION_HISTORY.filter((c) => !c.schoolId || c.schoolId === targetId);
   }
 }
 
-export function saveCommHistory(list) {
+export function saveCommHistory(list, schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
   try {
-    localStorage.setItem(STORAGE_KEYS.COMM_HISTORY, JSON.stringify(list));
+    localStorage.setItem(`${STORAGE_KEYS.COMM_HISTORY}_${targetId}`, JSON.stringify(list));
     window.dispatchEvent(new Event("schoolsystem_comm_history_updated"));
   } catch (e) {
     console.error("Failed to save comm history", e);

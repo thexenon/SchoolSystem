@@ -1,5 +1,6 @@
 // Centralized Data Service for Module 19: Reports and Analytics
 // Standardized in Ghanaian Cedi (GH₵)
+import { getActiveSchoolId } from "../Platform Administration/schoolAdminAuth";
 
 export const ENROLLMENT_ANALYTICS = {
   academicYear: "2026/2027",
@@ -253,21 +254,24 @@ export const EXPORT_PRESETS = [
   },
 ];
 
-// LocalStorage helpers for saved custom reports
+// LocalStorage helpers for saved custom reports - Scoped by active school tenant
 const REPORT_STORAGE_KEY = "schoolsystem_custom_reports_db";
 
-export function getStoredCustomReports() {
+export function getStoredCustomReports(schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
   try {
-    const raw = localStorage.getItem(REPORT_STORAGE_KEY);
-    return raw ? JSON.parse(raw) : CUSTOM_SAVED_REPORTS;
+    const raw = localStorage.getItem(`${REPORT_STORAGE_KEY}_${targetId}`);
+    if (raw) return JSON.parse(raw);
+    return CUSTOM_SAVED_REPORTS.filter((r) => !r.schoolId || r.schoolId === targetId);
   } catch (e) {
-    return CUSTOM_SAVED_REPORTS;
+    return CUSTOM_SAVED_REPORTS.filter((r) => !r.schoolId || r.schoolId === targetId);
   }
 }
 
-export function saveCustomReports(list) {
+export function saveCustomReports(list, schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
   try {
-    localStorage.setItem(REPORT_STORAGE_KEY, JSON.stringify(list));
+    localStorage.setItem(`${REPORT_STORAGE_KEY}_${targetId}`, JSON.stringify(list));
     window.dispatchEvent(new Event("schoolsystem_reports_updated"));
   } catch (e) {
     console.error("Failed to save custom reports", e);

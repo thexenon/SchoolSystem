@@ -1,24 +1,33 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import AttendanceNav from "./AttendanceNav";
 import "./AttendanceRegister.css";
-import { INITIAL_STUDENT_ATTENDANCE } from "./attendanceData";
+import { getStudentAttendance } from "./attendanceData";
 import { STREAMS_LIST } from "../Academic Structure/academicData";
 import SpinningWordsBackground from "../components/SpinningWordsBackground";
 import MotivationQuoteWidget from "../components/MotivationQuoteWidget";
 
 export default function AttendanceRegister({ onNavigate }) {
+  const [records, setRecords] = useState(() => getStudentAttendance());
   const [selectedStream, setSelectedStream] = useState("Grade 11-A (General Science & STEM)");
   const [selectedDate, setSelectedDate] = useState("2026-11-12");
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [toastMessage, setToastMessage] = useState(null);
 
+  useEffect(() => {
+    const handleSchoolChanged = () => {
+      setRecords(getStudentAttendance());
+    };
+    window.addEventListener("activeSchoolChanged", handleSchoolChanged);
+    return () => window.removeEventListener("activeSchoolChanged", handleSchoolChanged);
+  }, []);
+
   const showToast = (msg) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3500);
   };
 
-  const filteredRecords = INITIAL_STUDENT_ATTENDANCE.filter((item) => {
+  const filteredRecords = records.filter((item) => {
     const q = searchQuery.toLowerCase();
     const matchesSearch =
       item.studentName.toLowerCase().includes(q) ||

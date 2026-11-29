@@ -1,17 +1,25 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import AttendanceNav from "./AttendanceNav";
 import "./AbsenceAlerts.css";
-import { ABSENCE_ALERTS } from "./attendanceData";
+import { getAbsenceAlerts } from "./attendanceData";
 import SpinningWordsBackground from "../components/SpinningWordsBackground";
 import MotivationQuoteWidget from "../components/MotivationQuoteWidget";
 
 export default function AbsenceAlerts({ onNavigate }) {
-  const [alerts, setAlerts] = useState(ABSENCE_ALERTS);
+  const [alerts, setAlerts] = useState(() => getAbsenceAlerts());
   const [searchQuery, setSearchQuery] = useState("");
   const [channelFilter, setChannelFilter] = useState("ALL");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedAlert, setSelectedAlert] = useState(null);
   const [toastMessage, setToastMessage] = useState(null);
+
+  useEffect(() => {
+    const handleSchoolChanged = () => {
+      setAlerts(getAbsenceAlerts());
+    };
+    window.addEventListener("activeSchoolChanged", handleSchoolChanged);
+    return () => window.removeEventListener("activeSchoolChanged", handleSchoolChanged);
+  }, []);
 
   // New Alert Dispatch form
   const [dispatchData, setDispatchData] = useState({

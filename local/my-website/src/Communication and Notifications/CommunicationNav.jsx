@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import DailyQuotePopupModal from "../components/DailyQuotePopupModal";
+import SchoolTenantBanner from "../components/SchoolTenantBanner";
 import { getStoredNotifications } from "./communicationData";
 import "./CommunicationNav.css";
 
@@ -32,6 +33,9 @@ export default function CommunicationNav({ title, subtitle }) {
 
   return (
     <header className="comm-nav-header">
+      {/* Universal Multi-Tenant School Banner */}
+      <SchoolTenantBanner />
+
       <div className="comm-nav-top">
         <div className="comm-nav-branding">
           <Link to="/" className="comm-nav-back-link" title="Return to School Hub">

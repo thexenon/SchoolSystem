@@ -448,9 +448,9 @@ export function getAllStudentsRaw() {
 }
 
 /**
- * Retrieve students, optionally filtered by schoolId
+ * Retrieve students, strictly filtered by schoolId
  * If schoolId is not passed, falls back to active school admin's schoolId
- * Pass "ALL" to get all students across all tenant schools
+ * Pass "ALL" to get all students across all tenant schools (Platform Super Admin only)
  */
 export function getStudents(schoolId) {
   const all = getAllStudentsRaw();
@@ -458,19 +458,30 @@ export function getStudents(schoolId) {
     return all;
   }
   const targetSchoolId = schoolId || getActiveSchoolAdmin()?.schoolId || "SCH-001";
-  const schoolStudents = all.filter((s) => s.schoolId === targetSchoolId);
-  return schoolStudents.length > 0 ? schoolStudents : all;
+  const schoolStudents = all.filter((s) => (s.schoolId || "SCH-001") === targetSchoolId);
+  return schoolStudents;
 }
 
 export function saveStudents(students) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
+    window.dispatchEvent(new CustomEvent("studentsDataChanged", { detail: students }));
   } catch (e) {
     console.error("Failed to save student records:", e);
   }
 }
 
+export function saveStudent(student) {
+  const all = getAllStudentsRaw();
+  const schoolId = student.schoolId || getActiveSchoolAdmin()?.schoolId || "SCH-001";
+  const updatedRecord = { ...student, schoolId };
+  const idx = all.findIndex((s) => s.id === updatedRecord.id);
+  const updatedList = idx >= 0 ? all.map((s, i) => (i === idx ? updatedRecord : s)) : [updatedRecord, ...all];
+  saveStudents(updatedList);
+  return updatedRecord;
+}
+
 export function getStudentById(id) {
   const all = getAllStudentsRaw();
-  return all.find((s) => s.id === id) || all[0];
+  return all.find((s) => s.id === id) || null;
 }

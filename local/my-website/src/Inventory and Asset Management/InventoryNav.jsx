@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import SpinningWordsBackground from "../components/SpinningWordsBackground";
 import DailyQuotePopupModal from "../components/DailyQuotePopupModal";
+import SchoolTenantBanner from "../components/SchoolTenantBanner";
+import { useSchoolTenant } from "../context/SchoolTenantContext";
 import "./InventoryNav.css";
 
 const NAV_ITEMS = [
@@ -19,9 +21,14 @@ const NAV_ITEMS = [
 export default function InventoryNav({ title, subtitle, badge }) {
   const location = useLocation();
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
+  const tenant = useSchoolTenant();
+  const schoolName = tenant?.currentSchoolName || "St. Mary International Academy";
 
   return (
     <div className="inav-wrapper">
+      {/* Universal Multi-Tenant School Banner */}
+      <SchoolTenantBanner />
+
       {/* 3D Spinning Words Aura in Background */}
       <SpinningWordsBackground speed="slow" showControlBadge={false} />
 
@@ -36,7 +43,7 @@ export default function InventoryNav({ title, subtitle, badge }) {
           <div className="inav-brand">
             <span className="inav-brand-icon">📦</span>
             <div>
-              <div className="inav-school-title">ST. MARY INTERNATIONAL ACADEMY</div>
+              <div className="inav-school-title">{schoolName.toUpperCase()}</div>
               <div className="inav-module-subtitle">Module 17: Inventory & Asset Management • Standardized in GH₵</div>
             </div>
           </div>

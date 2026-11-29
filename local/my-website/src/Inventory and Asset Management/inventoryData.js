@@ -1,5 +1,6 @@
 // Centralized Data Service for Module 17: Inventory and Asset Management
 // Standardized in Ghanaian Cedi (GH₵)
+import { getActiveSchoolId } from "../Platform Administration/schoolAdminAuth";
 
 export const INITIAL_INVENTORY_ITEMS = [
   {
@@ -427,95 +428,113 @@ const SUPPLIERS_KEY = "sms_inventory_suppliers_store";
 const PR_KEY = "sms_inventory_pr_store";
 const MNT_KEY = "sms_inventory_mnt_store";
 
-export function getInventoryItems() {
+export function getInventoryItems(schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
   try {
-    const raw = localStorage.getItem(ITEMS_KEY);
-    return raw ? JSON.parse(raw) : INITIAL_INVENTORY_ITEMS;
+    const raw = localStorage.getItem(`${ITEMS_KEY}_${targetId}`);
+    if (raw) return JSON.parse(raw);
+    return INITIAL_INVENTORY_ITEMS.filter((i) => !i.schoolId || i.schoolId === targetId);
   } catch {
-    return INITIAL_INVENTORY_ITEMS;
+    return INITIAL_INVENTORY_ITEMS.filter((i) => !i.schoolId || i.schoolId === targetId);
   }
 }
 
-export function saveInventoryItems(data) {
-  localStorage.setItem(ITEMS_KEY, JSON.stringify(data));
+export function saveInventoryItems(data, schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
+  localStorage.setItem(`${ITEMS_KEY}_${targetId}`, JSON.stringify(data));
   window.dispatchEvent(new CustomEvent("inventoryDataChanged", { detail: { type: "items", data } }));
 }
 
-export function getAssets() {
+export function getAssets(schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
   try {
-    const raw = localStorage.getItem(ASSETS_KEY);
-    return raw ? JSON.parse(raw) : INITIAL_ASSETS;
+    const raw = localStorage.getItem(`${ASSETS_KEY}_${targetId}`);
+    if (raw) return JSON.parse(raw);
+    return INITIAL_ASSETS.filter((a) => !a.schoolId || a.schoolId === targetId);
   } catch {
-    return INITIAL_ASSETS;
+    return INITIAL_ASSETS.filter((a) => !a.schoolId || a.schoolId === targetId);
   }
 }
 
-export function saveAssets(data) {
-  localStorage.setItem(ASSETS_KEY, JSON.stringify(data));
+export function saveAssets(data, schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
+  localStorage.setItem(`${ASSETS_KEY}_${targetId}`, JSON.stringify(data));
   window.dispatchEvent(new CustomEvent("inventoryDataChanged", { detail: { type: "assets", data } }));
 }
 
-export function getStockMovements() {
+export function getStockMovements(schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
   try {
-    const raw = localStorage.getItem(MOVEMENTS_KEY);
-    return raw ? JSON.parse(raw) : INITIAL_STOCK_MOVEMENTS;
+    const raw = localStorage.getItem(`${MOVEMENTS_KEY}_${targetId}`);
+    if (raw) return JSON.parse(raw);
+    return INITIAL_STOCK_MOVEMENTS.filter((m) => !m.schoolId || m.schoolId === targetId);
   } catch {
-    return INITIAL_STOCK_MOVEMENTS;
+    return INITIAL_STOCK_MOVEMENTS.filter((m) => !m.schoolId || m.schoolId === targetId);
   }
 }
 
-export function saveStockMovements(data) {
-  localStorage.setItem(MOVEMENTS_KEY, JSON.stringify(data));
+export function saveStockMovements(data, schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
+  localStorage.setItem(`${MOVEMENTS_KEY}_${targetId}`, JSON.stringify(data));
   window.dispatchEvent(new CustomEvent("inventoryDataChanged", { detail: { type: "movements", data } }));
 }
 
-export function getSuppliers() {
+export function getSuppliers(schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
   try {
-    const raw = localStorage.getItem(SUPPLIERS_KEY);
-    return raw ? JSON.parse(raw) : INITIAL_SUPPLIERS;
+    const raw = localStorage.getItem(`${SUPPLIERS_KEY}_${targetId}`);
+    if (raw) return JSON.parse(raw);
+    return INITIAL_SUPPLIERS.filter((s) => !s.schoolId || s.schoolId === targetId);
   } catch {
-    return INITIAL_SUPPLIERS;
+    return INITIAL_SUPPLIERS.filter((s) => !s.schoolId || s.schoolId === targetId);
   }
 }
 
-export function saveSuppliers(data) {
-  localStorage.setItem(SUPPLIERS_KEY, JSON.stringify(data));
+export function saveSuppliers(data, schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
+  localStorage.setItem(`${SUPPLIERS_KEY}_${targetId}`, JSON.stringify(data));
   window.dispatchEvent(new CustomEvent("inventoryDataChanged", { detail: { type: "suppliers", data } }));
 }
 
-export function getPurchaseRequests() {
+export function getPurchaseRequests(schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
   try {
-    const raw = localStorage.getItem(PR_KEY);
-    return raw ? JSON.parse(raw) : INITIAL_PURCHASE_REQUESTS;
+    const raw = localStorage.getItem(`${PR_KEY}_${targetId}`);
+    if (raw) return JSON.parse(raw);
+    return INITIAL_PURCHASE_REQUESTS.filter((p) => !p.schoolId || p.schoolId === targetId);
   } catch {
-    return INITIAL_PURCHASE_REQUESTS;
+    return INITIAL_PURCHASE_REQUESTS.filter((p) => !p.schoolId || p.schoolId === targetId);
   }
 }
 
-export function savePurchaseRequests(data) {
-  localStorage.setItem(PR_KEY, JSON.stringify(data));
+export function savePurchaseRequests(data, schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
+  localStorage.setItem(`${PR_KEY}_${targetId}`, JSON.stringify(data));
   window.dispatchEvent(new CustomEvent("inventoryDataChanged", { detail: { type: "purchaseRequests", data } }));
 }
 
-export function getMaintenanceRecords() {
+export function getMaintenanceRecords(schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
   try {
-    const raw = localStorage.getItem(MNT_KEY);
-    return raw ? JSON.parse(raw) : INITIAL_MAINTENANCE_RECORDS;
+    const raw = localStorage.getItem(`${MNT_KEY}_${targetId}`);
+    if (raw) return JSON.parse(raw);
+    return INITIAL_MAINTENANCE_RECORDS.filter((m) => !m.schoolId || m.schoolId === targetId);
   } catch {
-    return INITIAL_MAINTENANCE_RECORDS;
+    return INITIAL_MAINTENANCE_RECORDS.filter((m) => !m.schoolId || m.schoolId === targetId);
   }
 }
 
-export function saveMaintenanceRecords(data) {
-  localStorage.setItem(MNT_KEY, JSON.stringify(data));
+export function saveMaintenanceRecords(data, schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
+  localStorage.setItem(`${MNT_KEY}_${targetId}`, JSON.stringify(data));
   window.dispatchEvent(new CustomEvent("inventoryDataChanged", { detail: { type: "maintenance", data } }));
 }
 
-export function getInventoryStats() {
-  const items = getInventoryItems();
-  const assets = getAssets();
-  const prs = getPurchaseRequests();
-  const movements = getStockMovements();
+export function getInventoryStats(schoolId) {
+  const items = getInventoryItems(schoolId);
+  const assets = getAssets(schoolId);
+  const prs = getPurchaseRequests(schoolId);
+  const movements = getStockMovements(schoolId);
 
   const totalItemCount = items.reduce((acc, i) => acc + (Number(i.quantityOnHand) || 0), 0);
   const totalItemValueCedi = items.reduce((acc, i) => acc + (Number(i.totalValueCedi) || 0), 0);

@@ -1,18 +1,26 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import AttendanceNav from "./AttendanceNav";
 import "./StaffAttendanceRegister.css";
-import { STAFF_ATTENDANCE } from "./attendanceData";
+import { getStaffAttendance } from "./attendanceData";
 import { DEPARTMENTS_LIST } from "../Academic Structure/academicData";
 import SpinningWordsBackground from "../components/SpinningWordsBackground";
 import MotivationQuoteWidget from "../components/MotivationQuoteWidget";
 
 export default function StaffAttendanceRegister({ onNavigate }) {
-  const [staffRecords, setStaffRecords] = useState(STAFF_ATTENDANCE);
+  const [staffRecords, setStaffRecords] = useState(() => getStaffAttendance());
   const [searchQuery, setSearchQuery] = useState("");
   const [deptFilter, setDeptFilter] = useState("ALL");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState(null);
+
+  useEffect(() => {
+    const handleSchoolChanged = () => {
+      setStaffRecords(getStaffAttendance());
+    };
+    window.addEventListener("activeSchoolChanged", handleSchoolChanged);
+    return () => window.removeEventListener("activeSchoolChanged", handleSchoolChanged);
+  }, []);
 
   // Manual Clock In form
   const [formData, setFormData] = useState({

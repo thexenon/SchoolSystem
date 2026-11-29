@@ -9,6 +9,7 @@ import {
   switchActiveSchool,
   isPlatformAdminAuthenticated,
 } from "../Platform Administration/schoolAdminAuth";
+import SchoolTenantBanner from "../components/SchoolTenantBanner";
 
 function StudentList({ onNavigate }) {
   const [activeAdmin, setActiveAdmin] = useState(() => getActiveSchoolAdmin());
@@ -31,6 +32,18 @@ function StudentList({ onNavigate }) {
       setSelectedSchoolId(cur.schoolId);
       setStudents(getStudents(cur.schoolId));
     }
+
+    const handleActiveSchoolChanged = (e) => {
+      const switched = e.detail || getActiveSchoolAdmin();
+      setActiveAdmin(switched);
+      if (switched) {
+        setSelectedSchoolId(switched.schoolId);
+        setStudents(getStudents(switched.schoolId));
+      }
+    };
+
+    window.addEventListener("activeSchoolChanged", handleActiveSchoolChanged);
+    return () => window.removeEventListener("activeSchoolChanged", handleActiveSchoolChanged);
   }, []);
 
   const schoolName = activeAdmin?.schoolName || "St. Mary International Academy";
@@ -72,6 +85,9 @@ function StudentList({ onNavigate }) {
 
   return (
     <div className="stm-page-wrapper">
+      {/* Universal Multi-Tenant School Banner */}
+      <SchoolTenantBanner />
+
       {/* Toast */}
       {toastMessage && (
         <div

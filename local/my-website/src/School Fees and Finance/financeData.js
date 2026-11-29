@@ -1,5 +1,6 @@
 // Central Data Store for Module 10: School Fees and Finance
 // All monetary values standardized in Ghanaian Cedi (GH₵)
+import { getActiveSchoolId } from "../Platform Administration/schoolAdminAuth";
 
 export const INITIAL_FEE_CATEGORIES = [
   {
@@ -342,6 +343,72 @@ export const INITIAL_STUDENT_INVOICES = [
     paymentStatus: "Paid in Full",
     lastPaymentDate: "2026-09-18",
   },
+  {
+    id: "INV-OHS-001",
+    schoolId: "SCH-002",
+    studentId: "STU-OHS-001",
+    studentName: "Chloe Tremblay",
+    rollNumber: "10-01",
+    classCohort: "Grade 10 Advanced AP",
+    guardianName: "Marc Tremblay",
+    guardianPhone: "+1 (416) 555-7890",
+    guardianEmail: "mtremblay@torontolaw.ca",
+    structureId: "STR-OHS-001",
+    billingDate: "2026-09-05",
+    dueDate: "2026-10-15",
+    term: "Term 1, 2026/2027",
+    totalBilled: 3200.0,
+    discountApplied: 0.0,
+    netAmount: 3200.0,
+    amountPaid: 3200.0,
+    balanceDue: 0.0,
+    paymentStatus: "Paid in Full",
+    lastPaymentDate: "2026-09-20",
+  },
+  {
+    id: "INV-OHS-002",
+    schoolId: "SCH-002",
+    studentId: "STU-OHS-002",
+    studentName: "Alexander Roy",
+    rollNumber: "11-04",
+    classCohort: "Grade 11 Capstone",
+    guardianName: "Jean-Pierre Roy",
+    guardianPhone: "+1 (416) 555-1234",
+    guardianEmail: "jp.roy@torontobank.ca",
+    structureId: "STR-OHS-002",
+    billingDate: "2026-09-05",
+    dueDate: "2026-10-15",
+    term: "Term 1, 2026/2027",
+    totalBilled: 3600.0,
+    discountApplied: 0.0,
+    netAmount: 3600.0,
+    amountPaid: 1800.0,
+    balanceDue: 1800.0,
+    paymentStatus: "Partial Payment",
+    lastPaymentDate: "2026-10-02",
+  },
+  {
+    id: "INV-GWP-001",
+    schoolId: "SCH-003",
+    studentId: "STU-GWP-001",
+    studentName: "Ethan Walker",
+    rollNumber: "09-03",
+    classCohort: "Freshman STEM-A",
+    guardianName: "Jessica Walker",
+    guardianPhone: "+1 (512) 555-4321",
+    guardianEmail: "jess.walker@austintech.io",
+    structureId: "STR-GWP-001",
+    billingDate: "2026-09-05",
+    dueDate: "2026-10-15",
+    term: "Term 1, 2026/2027",
+    totalBilled: 2800.0,
+    discountApplied: 0.0,
+    netAmount: 2800.0,
+    amountPaid: 2800.0,
+    balanceDue: 0.0,
+    paymentStatus: "Paid in Full",
+    lastPaymentDate: "2026-09-25",
+  },
 ];
 
 export const INITIAL_PAYMENTS = [
@@ -588,7 +655,7 @@ const DSC_STORAGE_KEY = "sms_module10_discounts";
 const REF_STORAGE_KEY = "sms_module10_refunds";
 const REC_STORAGE_KEY = "sms_module10_reconciliations";
 
-export function getFeeCategories() {
+export function getAllFeeCategoriesRaw() {
   try {
     const data = localStorage.getItem(CAT_STORAGE_KEY);
     return data ? JSON.parse(data) : INITIAL_FEE_CATEGORIES;
@@ -597,11 +664,19 @@ export function getFeeCategories() {
   }
 }
 
-export function saveFeeCategories(list) {
-  localStorage.setItem(CAT_STORAGE_KEY, JSON.stringify(list));
+export function getFeeCategories(targetSchoolId) {
+  const all = getAllFeeCategoriesRaw();
+  if (targetSchoolId === "ALL") return all;
+  const currentSchool = targetSchoolId || getActiveSchoolId() || "SCH-001";
+  return all.filter((c) => (c.schoolId || "SCH-001") === currentSchool);
 }
 
-export function getFeeStructures() {
+export function saveFeeCategories(list) {
+  localStorage.setItem(CAT_STORAGE_KEY, JSON.stringify(list));
+  window.dispatchEvent(new CustomEvent("financeDataChanged", { detail: { type: "categories", list } }));
+}
+
+export function getAllFeeStructuresRaw() {
   try {
     const data = localStorage.getItem(STR_STORAGE_KEY);
     return data ? JSON.parse(data) : INITIAL_FEE_STRUCTURES;
@@ -610,11 +685,19 @@ export function getFeeStructures() {
   }
 }
 
-export function saveFeeStructures(list) {
-  localStorage.setItem(STR_STORAGE_KEY, JSON.stringify(list));
+export function getFeeStructures(targetSchoolId) {
+  const all = getAllFeeStructuresRaw();
+  if (targetSchoolId === "ALL") return all;
+  const currentSchool = targetSchoolId || getActiveSchoolId() || "SCH-001";
+  return all.filter((s) => (s.schoolId || "SCH-001") === currentSchool);
 }
 
-export function getInvoices() {
+export function saveFeeStructures(list) {
+  localStorage.setItem(STR_STORAGE_KEY, JSON.stringify(list));
+  window.dispatchEvent(new CustomEvent("financeDataChanged", { detail: { type: "structures", list } }));
+}
+
+export function getAllInvoicesRaw() {
   try {
     const data = localStorage.getItem(INV_STORAGE_KEY);
     return data ? JSON.parse(data) : INITIAL_STUDENT_INVOICES;
@@ -623,11 +706,19 @@ export function getInvoices() {
   }
 }
 
-export function saveInvoices(list) {
-  localStorage.setItem(INV_STORAGE_KEY, JSON.stringify(list));
+export function getInvoices(targetSchoolId) {
+  const all = getAllInvoicesRaw();
+  if (targetSchoolId === "ALL") return all;
+  const currentSchool = targetSchoolId || getActiveSchoolId() || "SCH-001";
+  return all.filter((inv) => (inv.schoolId || "SCH-001") === currentSchool);
 }
 
-export function getPayments() {
+export function saveInvoices(list) {
+  localStorage.setItem(INV_STORAGE_KEY, JSON.stringify(list));
+  window.dispatchEvent(new CustomEvent("financeDataChanged", { detail: { type: "invoices", list } }));
+}
+
+export function getAllPaymentsRaw() {
   try {
     const data = localStorage.getItem(PAY_STORAGE_KEY);
     return data ? JSON.parse(data) : INITIAL_PAYMENTS;
@@ -636,11 +727,19 @@ export function getPayments() {
   }
 }
 
-export function savePayments(list) {
-  localStorage.setItem(PAY_STORAGE_KEY, JSON.stringify(list));
+export function getPayments(targetSchoolId) {
+  const all = getAllPaymentsRaw();
+  if (targetSchoolId === "ALL") return all;
+  const currentSchool = targetSchoolId || getActiveSchoolId() || "SCH-001";
+  return all.filter((p) => (p.schoolId || "SCH-001") === currentSchool);
 }
 
-export function getDiscounts() {
+export function savePayments(list) {
+  localStorage.setItem(PAY_STORAGE_KEY, JSON.stringify(list));
+  window.dispatchEvent(new CustomEvent("financeDataChanged", { detail: { type: "payments", list } }));
+}
+
+export function getAllDiscountsRaw() {
   try {
     const data = localStorage.getItem(DSC_STORAGE_KEY);
     return data ? JSON.parse(data) : INITIAL_DISCOUNTS;
@@ -649,11 +748,19 @@ export function getDiscounts() {
   }
 }
 
-export function saveDiscounts(list) {
-  localStorage.setItem(DSC_STORAGE_KEY, JSON.stringify(list));
+export function getDiscounts(targetSchoolId) {
+  const all = getAllDiscountsRaw();
+  if (targetSchoolId === "ALL") return all;
+  const currentSchool = targetSchoolId || getActiveSchoolId() || "SCH-001";
+  return all.filter((d) => (d.schoolId || "SCH-001") === currentSchool);
 }
 
-export function getRefunds() {
+export function saveDiscounts(list) {
+  localStorage.setItem(DSC_STORAGE_KEY, JSON.stringify(list));
+  window.dispatchEvent(new CustomEvent("financeDataChanged", { detail: { type: "discounts", list } }));
+}
+
+export function getAllRefundsRaw() {
   try {
     const data = localStorage.getItem(REF_STORAGE_KEY);
     return data ? JSON.parse(data) : INITIAL_REFUNDS;
@@ -662,11 +769,19 @@ export function getRefunds() {
   }
 }
 
-export function saveRefunds(list) {
-  localStorage.setItem(REF_STORAGE_KEY, JSON.stringify(list));
+export function getRefunds(targetSchoolId) {
+  const all = getAllRefundsRaw();
+  if (targetSchoolId === "ALL") return all;
+  const currentSchool = targetSchoolId || getActiveSchoolId() || "SCH-001";
+  return all.filter((r) => (r.schoolId || "SCH-001") === currentSchool);
 }
 
-export function getReconciliations() {
+export function saveRefunds(list) {
+  localStorage.setItem(REF_STORAGE_KEY, JSON.stringify(list));
+  window.dispatchEvent(new CustomEvent("financeDataChanged", { detail: { type: "refunds", list } }));
+}
+
+export function getAllReconciliationsRaw() {
   try {
     const data = localStorage.getItem(REC_STORAGE_KEY);
     return data ? JSON.parse(data) : INITIAL_RECONCILIATION_ACCOUNTS;
@@ -675,6 +790,14 @@ export function getReconciliations() {
   }
 }
 
+export function getReconciliations(targetSchoolId) {
+  const all = getAllReconciliationsRaw();
+  if (targetSchoolId === "ALL") return all;
+  const currentSchool = targetSchoolId || getActiveSchoolId() || "SCH-001";
+  return all.filter((rec) => (rec.schoolId || "SCH-001") === currentSchool);
+}
+
 export function saveReconciliations(list) {
   localStorage.setItem(REC_STORAGE_KEY, JSON.stringify(list));
+  window.dispatchEvent(new CustomEvent("financeDataChanged", { detail: { type: "reconciliations", list } }));
 }

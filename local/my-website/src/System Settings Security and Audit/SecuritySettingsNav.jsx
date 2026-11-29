@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import DailyQuotePopupModal from "../components/DailyQuotePopupModal";
+import SchoolTenantBanner from "../components/SchoolTenantBanner";
 import "./SecuritySettingsNav.css";
 
 const SETTINGS_TABS = [
@@ -22,6 +23,9 @@ export default function SecuritySettingsNav({ title, subtitle, onActionClick, ac
 
   return (
     <header className="secnav-header no-print">
+      {/* Universal Multi-Tenant School Banner */}
+      <SchoolTenantBanner />
+
       <div className="secnav-top">
         <div className="secnav-branding">
           <Link to="/" className="secnav-back-link" title="Return to School Hub">

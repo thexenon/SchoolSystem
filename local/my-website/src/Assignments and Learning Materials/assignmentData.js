@@ -1,4 +1,5 @@
 // Centralized Data Service for Module 13: Assignments and Learning Materials
+import { getActiveSchoolId } from "../Platform Administration/schoolAdminAuth";
 
 export const INITIAL_ASSIGNMENTS_DATA = [
   {
@@ -358,49 +359,58 @@ export const INITIAL_RESOURCES_DATA = [
   },
 ];
 
-// Storage keys
+// Storage keys - Scoped by active school tenant
 const ASSIGNMENTS_KEY = "sms_module13_assignments";
 const SUBMISSIONS_KEY = "sms_module13_submissions";
 const RESOURCES_KEY = "sms_module13_resources";
 const ROLE_MODE_KEY = "sms_module13_user_role"; // 'teacher' or 'student'
 
-export function getAssignments() {
+export function getAssignments(schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
   try {
-    const raw = localStorage.getItem(ASSIGNMENTS_KEY);
-    return raw ? JSON.parse(raw) : INITIAL_ASSIGNMENTS_DATA;
+    const raw = localStorage.getItem(`${ASSIGNMENTS_KEY}_${targetId}`);
+    if (raw) return JSON.parse(raw);
+    return INITIAL_ASSIGNMENTS_DATA.filter((a) => !a.schoolId || a.schoolId === targetId);
   } catch {
-    return INITIAL_ASSIGNMENTS_DATA;
+    return INITIAL_ASSIGNMENTS_DATA.filter((a) => !a.schoolId || a.schoolId === targetId);
   }
 }
 
-export function saveAssignments(data) {
-  localStorage.setItem(ASSIGNMENTS_KEY, JSON.stringify(data));
+export function saveAssignments(data, schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
+  localStorage.setItem(`${ASSIGNMENTS_KEY}_${targetId}`, JSON.stringify(data));
 }
 
-export function getSubmissions() {
+export function getSubmissions(schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
   try {
-    const raw = localStorage.getItem(SUBMISSIONS_KEY);
-    return raw ? JSON.parse(raw) : INITIAL_SUBMISSIONS_DATA;
+    const raw = localStorage.getItem(`${SUBMISSIONS_KEY}_${targetId}`);
+    if (raw) return JSON.parse(raw);
+    return INITIAL_SUBMISSIONS_DATA.filter((s) => !s.schoolId || s.schoolId === targetId);
   } catch {
-    return INITIAL_SUBMISSIONS_DATA;
+    return INITIAL_SUBMISSIONS_DATA.filter((s) => !s.schoolId || s.schoolId === targetId);
   }
 }
 
-export function saveSubmissions(data) {
-  localStorage.setItem(SUBMISSIONS_KEY, JSON.stringify(data));
+export function saveSubmissions(data, schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
+  localStorage.setItem(`${SUBMISSIONS_KEY}_${targetId}`, JSON.stringify(data));
 }
 
-export function getResources() {
+export function getResources(schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
   try {
-    const raw = localStorage.getItem(RESOURCES_KEY);
-    return raw ? JSON.parse(raw) : INITIAL_RESOURCES_DATA;
+    const raw = localStorage.getItem(`${RESOURCES_KEY}_${targetId}`);
+    if (raw) return JSON.parse(raw);
+    return INITIAL_RESOURCES_DATA.filter((r) => !r.schoolId || r.schoolId === targetId);
   } catch {
-    return INITIAL_RESOURCES_DATA;
+    return INITIAL_RESOURCES_DATA.filter((r) => !r.schoolId || r.schoolId === targetId);
   }
 }
 
-export function saveResources(data) {
-  localStorage.setItem(RESOURCES_KEY, JSON.stringify(data));
+export function saveResources(data, schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
+  localStorage.setItem(`${RESOURCES_KEY}_${targetId}`, JSON.stringify(data));
 }
 
 export function getUserRoleMode() {

@@ -1,4 +1,5 @@
 // academicData.js - Shared Academic Structure Data Store
+import { getActiveSchoolId } from "../Platform Administration/schoolAdminAuth";
 
 export const EDUCATION_LEVELS = [
   {
@@ -655,3 +656,44 @@ export const INITIAL_ALLOCATIONS = [
     status: "Pending Allocation",
   },
 ];
+
+// Multi-Tenant Scoped Getters
+export function getEducationLevels(schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
+  return EDUCATION_LEVELS.filter((item) => !item.schoolId || item.schoolId === targetId);
+}
+
+export function getClasses(schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
+  return CLASSES_LIST.filter((item) => !item.schoolId || item.schoolId === targetId);
+}
+
+export function getStreams(schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
+  return STREAMS_LIST.filter((item) => !item.schoolId || item.schoolId === targetId);
+}
+
+export function getSubjects(schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
+  return SUBJECTS_LIST.filter((item) => !item.schoolId || item.schoolId === targetId);
+}
+
+export function getDepartments(schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
+  return DEPARTMENTS_LIST.filter((item) => !item.schoolId || item.schoolId === targetId);
+}
+
+export function getProgrammes(schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
+  return PROGRAMMES_LIST.filter((item) => !item.schoolId || item.schoolId === targetId);
+}
+
+export function getCourses(schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
+  return COURSES_LIST.filter((item) => !item.schoolId || item.schoolId === targetId);
+}
+
+export function getClassAllocations(schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
+  return INITIAL_ALLOCATIONS.filter((item) => !item.schoolId || item.schoolId === targetId);
+}

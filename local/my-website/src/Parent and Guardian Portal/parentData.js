@@ -1,5 +1,6 @@
 // Central Data Store for Module 11: Parent and Guardian Portal
 // Standardized in Ghanaian Cedi (GH₵)
+import { getActiveSchoolId } from "../Platform Administration/schoolAdminAuth";
 
 export const INITIAL_PARENTS = [
   {
@@ -271,46 +272,53 @@ export const PARENT_ENQUIRIES = [
   },
 ];
 
-// Storage Keys
+// Storage Keys - Scoped by active school tenant
 const PARENT_KEY = "sms_module11_active_parent";
 const ACTIVE_CHILD_KEY = "sms_module11_active_child";
 const ENQUIRIES_KEY = "sms_module11_enquiries";
 
-export function getActiveParent() {
+export function getActiveParent(schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
   try {
-    const data = localStorage.getItem(PARENT_KEY);
+    const data = localStorage.getItem(`${PARENT_KEY}_${targetId}`);
     return data ? JSON.parse(data) : INITIAL_PARENTS[0];
   } catch {
     return INITIAL_PARENTS[0];
   }
 }
 
-export function saveActiveParent(parent) {
-  localStorage.setItem(PARENT_KEY, JSON.stringify(parent));
+export function saveActiveParent(parent, schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
+  localStorage.setItem(`${PARENT_KEY}_${targetId}`, JSON.stringify(parent));
 }
 
-export function getActiveChildId() {
+export function getActiveChildId(schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
   try {
-    const id = localStorage.getItem(ACTIVE_CHILD_KEY);
+    const id = localStorage.getItem(`${ACTIVE_CHILD_KEY}_${targetId}`);
     return id || "STU-SMIA-001";
   } catch {
     return "STU-SMIA-001";
   }
 }
 
-export function saveActiveChildId(id) {
-  localStorage.setItem(ACTIVE_CHILD_KEY, id);
+export function saveActiveChildId(id, schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
+  localStorage.setItem(`${ACTIVE_CHILD_KEY}_${targetId}`, id);
 }
 
-export function getParentEnquiries() {
+export function getParentEnquiries(schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
   try {
-    const data = localStorage.getItem(ENQUIRIES_KEY);
-    return data ? JSON.parse(data) : PARENT_ENQUIRIES;
+    const data = localStorage.getItem(`${ENQUIRIES_KEY}_${targetId}`);
+    if (data) return JSON.parse(data);
+    return PARENT_ENQUIRIES.filter((e) => !e.schoolId || e.schoolId === targetId);
   } catch {
-    return PARENT_ENQUIRIES;
+    return PARENT_ENQUIRIES.filter((e) => !e.schoolId || e.schoolId === targetId);
   }
 }
 
-export function saveParentEnquiries(list) {
-  localStorage.setItem(ENQUIRIES_KEY, JSON.stringify(list));
+export function saveParentEnquiries(list, schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
+  localStorage.setItem(`${ENQUIRIES_KEY}_${targetId}`, JSON.stringify(list));
 }

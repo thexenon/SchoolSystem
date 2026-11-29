@@ -1,4 +1,5 @@
 // Central Data Store for Module 9: Timetable Management
+import { getActiveSchoolId } from "../Platform Administration/schoolAdminAuth";
 
 export const DEFAULT_PERIODS = [
   {
@@ -510,76 +511,90 @@ export const INITIAL_SUBSTITUTE_ASSIGNMENTS = [
   },
 ];
 
-// Helper functions for persistent storage
+// Helper functions for persistent storage - Scoped by active school tenant
 const PERIODS_KEY = "sms_module9_periods";
 const ROOMS_KEY = "sms_module9_rooms";
 const SLOTS_KEY = "sms_module9_slots";
 const SUBSTITUTES_KEY = "sms_module9_substitutes";
 const ASSIGNMENTS_KEY = "sms_module9_assignments";
 
-export function getPeriods() {
+export function getPeriods(schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
   try {
-    const data = localStorage.getItem(PERIODS_KEY);
+    const data = localStorage.getItem(`${PERIODS_KEY}_${targetId}`);
     return data ? JSON.parse(data) : DEFAULT_PERIODS;
   } catch {
     return DEFAULT_PERIODS;
   }
 }
 
-export function savePeriods(list) {
-  localStorage.setItem(PERIODS_KEY, JSON.stringify(list));
+export function savePeriods(list, schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
+  localStorage.setItem(`${PERIODS_KEY}_${targetId}`, JSON.stringify(list));
 }
 
-export function getRooms() {
+export function getRooms(schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
   try {
-    const data = localStorage.getItem(ROOMS_KEY);
-    return data ? JSON.parse(data) : INITIAL_ROOMS;
+    const data = localStorage.getItem(`${ROOMS_KEY}_${targetId}`);
+    if (data) return JSON.parse(data);
+    return INITIAL_ROOMS.filter((r) => !r.schoolId || r.schoolId === targetId);
   } catch {
-    return INITIAL_ROOMS;
+    return INITIAL_ROOMS.filter((r) => !r.schoolId || r.schoolId === targetId);
   }
 }
 
-export function saveRooms(list) {
-  localStorage.setItem(ROOMS_KEY, JSON.stringify(list));
+export function saveRooms(list, schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
+  localStorage.setItem(`${ROOMS_KEY}_${targetId}`, JSON.stringify(list));
 }
 
-export function getTimetableSlots() {
+export function getTimetableSlots(schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
   try {
-    const data = localStorage.getItem(SLOTS_KEY);
-    return data ? JSON.parse(data) : INITIAL_TIMETABLE_SLOTS;
+    const data = localStorage.getItem(`${SLOTS_KEY}_${targetId}`);
+    if (data) return JSON.parse(data);
+    return INITIAL_TIMETABLE_SLOTS.filter((s) => !s.schoolId || s.schoolId === targetId);
   } catch {
-    return INITIAL_TIMETABLE_SLOTS;
+    return INITIAL_TIMETABLE_SLOTS.filter((s) => !s.schoolId || s.schoolId === targetId);
   }
 }
 
-export function saveTimetableSlots(list) {
-  localStorage.setItem(SLOTS_KEY, JSON.stringify(list));
+export function saveTimetableSlots(list, schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
+  localStorage.setItem(`${SLOTS_KEY}_${targetId}`, JSON.stringify(list));
 }
 
-export function getSubstitutes() {
+export function getSubstitutes(schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
   try {
-    const data = localStorage.getItem(SUBSTITUTES_KEY);
-    return data ? JSON.parse(data) : INITIAL_SUBSTITUTE_TEACHERS;
+    const data = localStorage.getItem(`${SUBSTITUTES_KEY}_${targetId}`);
+    if (data) return JSON.parse(data);
+    return INITIAL_SUBSTITUTE_TEACHERS.filter((s) => !s.schoolId || s.schoolId === targetId);
   } catch {
-    return INITIAL_SUBSTITUTE_TEACHERS;
+    return INITIAL_SUBSTITUTE_TEACHERS.filter((s) => !s.schoolId || s.schoolId === targetId);
   }
 }
 
-export function saveSubstitutes(list) {
-  localStorage.setItem(SUBSTITUTES_KEY, JSON.stringify(list));
+export function saveSubstitutes(list, schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
+  localStorage.setItem(`${SUBSTITUTES_KEY}_${targetId}`, JSON.stringify(list));
 }
 
-export function getSubstituteAssignments() {
+export function getSubstituteAssignments(schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
   try {
-    const data = localStorage.getItem(ASSIGNMENTS_KEY);
-    return data ? JSON.parse(data) : INITIAL_SUBSTITUTE_ASSIGNMENTS;
+    const data = localStorage.getItem(`${ASSIGNMENTS_KEY}_${targetId}`);
+    if (data) return JSON.parse(data);
+    return INITIAL_SUBSTITUTE_ASSIGNMENTS.filter((a) => !a.schoolId || a.schoolId === targetId);
   } catch {
-    return INITIAL_SUBSTITUTE_ASSIGNMENTS;
+    return INITIAL_SUBSTITUTE_ASSIGNMENTS.filter((a) => !a.schoolId || a.schoolId === targetId);
   }
 }
 
-export function saveSubstituteAssignments(list) {
-  localStorage.setItem(ASSIGNMENTS_KEY, JSON.stringify(list));
+export function saveSubstituteAssignments(list, schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
+  localStorage.setItem(`${ASSIGNMENTS_KEY}_${targetId}`, JSON.stringify(list));
 }
 
 // Conflict Detection Algorithm: checks if two slots clash in teacher, room, or class cohort

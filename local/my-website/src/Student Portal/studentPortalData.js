@@ -1,5 +1,6 @@
 // Data store and state helpers for Module 12: Student Portal
 // Standardized in Ghanaian Cedi (GH₵)
+import { getActiveSchoolId } from "../Platform Administration/schoolAdminAuth";
 
 export const PORTAL_STUDENTS = [
   {
@@ -375,47 +376,57 @@ export const STUDENT_NOTIFICATIONS = [
   },
 ];
 
-// Storage helpers
+// Storage helpers - Scoped by active school tenant
 const ACTIVE_STUDENT_KEY = "sms_active_student_portal_user";
 const ASSIGNMENTS_KEY = "sms_student_assignments_storage";
 const NOTIFICATIONS_KEY = "sms_student_notifications_storage";
 
-export function getActiveStudent() {
+export function getActiveStudent(schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
   try {
-    const raw = localStorage.getItem(ACTIVE_STUDENT_KEY);
-    return raw ? JSON.parse(raw) : PORTAL_STUDENTS[0];
+    const raw = localStorage.getItem(`${ACTIVE_STUDENT_KEY}_${targetId}`);
+    if (raw) return JSON.parse(raw);
+    const found = PORTAL_STUDENTS.find((s) => !s.schoolId || s.schoolId === targetId);
+    return found || PORTAL_STUDENTS[0];
   } catch {
     return PORTAL_STUDENTS[0];
   }
 }
 
-export function saveActiveStudent(stu) {
-  localStorage.setItem(ACTIVE_STUDENT_KEY, JSON.stringify(stu));
+export function saveActiveStudent(stu, schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
+  localStorage.setItem(`${ACTIVE_STUDENT_KEY}_${targetId}`, JSON.stringify(stu));
   window.dispatchEvent(new CustomEvent("studentUserChanged", { detail: stu }));
 }
 
-export function getStoredAssignments() {
+export function getStoredAssignments(schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
   try {
-    const raw = localStorage.getItem(ASSIGNMENTS_KEY);
-    return raw ? JSON.parse(raw) : INITIAL_ASSIGNMENTS;
+    const raw = localStorage.getItem(`${ASSIGNMENTS_KEY}_${targetId}`);
+    if (raw) return JSON.parse(raw);
+    return INITIAL_ASSIGNMENTS.filter((a) => !a.schoolId || a.schoolId === targetId);
   } catch {
-    return INITIAL_ASSIGNMENTS;
+    return INITIAL_ASSIGNMENTS.filter((a) => !a.schoolId || a.schoolId === targetId);
   }
 }
 
-export function saveStoredAssignments(list) {
-  localStorage.setItem(ASSIGNMENTS_KEY, JSON.stringify(list));
+export function saveStoredAssignments(list, schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
+  localStorage.setItem(`${ASSIGNMENTS_KEY}_${targetId}`, JSON.stringify(list));
 }
 
-export function getStoredNotifications() {
+export function getStoredNotifications(schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
   try {
-    const raw = localStorage.getItem(NOTIFICATIONS_KEY);
-    return raw ? JSON.parse(raw) : STUDENT_NOTIFICATIONS;
+    const raw = localStorage.getItem(`${NOTIFICATIONS_KEY}_${targetId}`);
+    if (raw) return JSON.parse(raw);
+    return STUDENT_NOTIFICATIONS.filter((n) => !n.schoolId || n.schoolId === targetId);
   } catch {
-    return STUDENT_NOTIFICATIONS;
+    return STUDENT_NOTIFICATIONS.filter((n) => !n.schoolId || n.schoolId === targetId);
   }
 }
 
-export function saveStoredNotifications(list) {
-  localStorage.setItem(NOTIFICATIONS_KEY, JSON.stringify(list));
+export function saveStoredNotifications(list, schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
+  localStorage.setItem(`${NOTIFICATIONS_KEY}_${targetId}`, JSON.stringify(list));
 }

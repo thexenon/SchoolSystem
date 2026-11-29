@@ -1,5 +1,6 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
+import SchoolTenantBanner from "../components/SchoolTenantBanner";
 import "./FinanceNav.css";
 
 const FINANCE_NAV_ITEMS = [
@@ -23,6 +24,9 @@ export default function FinanceNav({ title, subtitle, badge }) {
 
   return (
     <div className="fin-nav-wrapper">
+      {/* Universal Multi-Tenant School Banner */}
+      <SchoolTenantBanner />
+
       {/* Top Banner Bar */}
       <div className="fin-nav-header">
         <div className="fin-nav-header-left">

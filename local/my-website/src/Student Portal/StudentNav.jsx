@@ -7,6 +7,7 @@ import {
   getStoredNotifications,
 } from "./studentPortalData";
 import DailyQuotePopupModal from "../components/DailyQuotePopupModal";
+import SchoolTenantBanner from "../components/SchoolTenantBanner";
 import "./StudentNav.css";
 
 const NAV_ITEMS = [
@@ -59,6 +60,9 @@ export default function StudentNav({ title, subtitle, badge }) {
 
   return (
     <div className="sn-wrapper">
+      {/* Universal Multi-Tenant School Banner */}
+      <SchoolTenantBanner />
+
       <DailyQuotePopupModal
         forceOpen={quoteModalOpen}
         onClose={() => setQuoteModalOpen(false)}

@@ -6,18 +6,20 @@ const router = express.Router();
 
 /**
  * GET /api/settings/school
- * Fetch school preferences and configurations (Cached in-memory)
+ * Fetch school preferences and configurations (Scoped by tenant school & cached in-memory)
  */
 router.get("/school", async (req, res) => {
   try {
-    const cached = apiCache.get("settings_school");
+    const schoolId = req.schoolId || "SCH-001";
+    const cacheKey = `settings_school_${schoolId}`;
+    const cached = apiCache.get(cacheKey);
     if (cached) return res.json(cached);
 
-    const result = await pool.query("SELECT * FROM school_system_settings ORDER BY updated_at DESC LIMIT 1");
+    const result = await pool.query("SELECT * FROM school_system_settings WHERE school_id = $1 ORDER BY updated_at DESC LIMIT 1", [schoolId]);
     if (result.rows.length === 0) {
-      return res.json({ status: "not_configured" });
+      return res.json({ status: "not_configured", schoolId });
     }
-    apiCache.set("settings_school", result.rows[0], 60000); // Cache for 60s
+    apiCache.set(cacheKey, result.rows[0], 60000); // Cache for 60s
     res.json(result.rows[0]);
   } catch (err) {
     res.status(500).json({ error: "Failed to fetch school settings", message: err.message });
@@ -31,6 +33,7 @@ router.get("/school", async (req, res) => {
  */
 router.put("/school", async (req, res) => {
   try {
+    const schoolId = req.body.school_id || req.body.schoolId || req.schoolId || "SCH-001";
     const s = req.body;
     const query = `
       INSERT INTO school_system_settings (
@@ -56,18 +59,18 @@ router.put("/school", async (req, res) => {
       RETURNING *;
     `;
     const values = [
-      s.id || "SET-001",
-      s.school_id || "SCH-001",
-      s.schoolName || s.school_name || "Achimota Senior High & Academy",
-      s.shortCode || s.short_code || "ACH-ACC",
+      s.id || `SET-${schoolId}`,
+      schoolId,
+      s.schoolName || s.school_name || "School",
+      s.shortCode || s.short_code || "SCH",
       s.motto || "",
       s.establishedYear || s.established_year || 1927,
       s.crestUrl || s.crest_url || "",
-      s.officialEmail || s.official_email || "admin@achimota.edu.gh",
+      s.officialEmail || s.official_email || "admin@school.edu",
       s.supportEmail || s.support_email || "",
-      s.primaryPhone || s.primary_phone || "+233 24 412 3456",
+      s.primaryPhone || s.primary_phone || "+233 24 000 0000",
       s.secondaryPhone || s.secondary_phone || "",
-      s.digitalAddress || s.digital_address || "GA-142-8921",
+      s.digitalAddress || s.digital_address || "GA-000-0000",
       s.postalAddress || s.postal_address || "",
       s.websiteUrl || s.website_url || "",
       s.currentAcademicYear || s.current_academic_year || "2026/2027",
@@ -79,14 +82,14 @@ router.put("/school", async (req, res) => {
       s.timezone || "Africa/Accra (GMT+0)",
       s.gradingScale || s.grading_scale || "WAEC / WASSCE Standards (A1 - F9)",
       s.campusType || s.campus_type || "Boarding & Day Mixed",
-      s.studentIdPrefix || s.student_id_prefix || "ACH",
+      s.studentIdPrefix || s.student_id_prefix || "SCH",
       s.staffIdPrefix || s.staff_id_prefix || "STF",
       s.maxClassCapacity || s.max_class_capacity || 45,
       s.passingScorePercent || s.passing_score_percent || 50,
     ];
 
     const result = await pool.query(query, values);
-    apiCache.del("settings_school");
+    apiCache.del(`settings_school_${schoolId}`);
     res.json({ success: true, settings: result.rows[0] });
   } catch (err) {
     res.status(500).json({ error: "Failed to update school settings", message: err.message });

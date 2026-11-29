@@ -11,6 +11,7 @@ import timetablesRoutes from "./routes/timetables.js";
 import communicationRoutes from "./routes/communication.js";
 import reportsRoutes from "./routes/reports.js";
 import settingsRoutes from "./routes/settings.js";
+import tenantAuth from "./middleware/tenantAuth.js";
 import compression from "compression";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
@@ -35,6 +36,7 @@ const apiLimiter = rateLimit({
   message: { error: "Rate limit exceeded. System is under high traffic protection." },
 });
 app.use("/api", apiLimiter);
+app.use("/api", tenantAuth);
 
 
 // Health Check & Database Status Endpoint

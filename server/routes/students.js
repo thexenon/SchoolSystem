@@ -3,12 +3,19 @@ import pool from "../db.js";
 
 const router = express.Router();
 
-// GET all students
+// GET all students (strictly scoped to the authenticated tenant school)
 router.get("/", async (req, res) => {
   try {
+    const schoolId = req.schoolId || "SCH-001";
     const { grade, stream, status } = req.query;
-    let query = "SELECT s.*, g.full_name as guardian_name, g.phone as guardian_phone FROM students s LEFT JOIN guardians g ON s.id = g.student_id WHERE 1=1";
-    const params = [];
+
+    let query = `
+      SELECT s.*, g.full_name as guardian_name, g.phone as guardian_phone 
+      FROM students s 
+      LEFT JOIN guardians g ON s.id = g.student_id 
+      WHERE s.school_id = $1
+    `;
+    const params = [schoolId];
 
     if (grade && grade !== "All") {
       params.push(grade);
@@ -31,20 +38,21 @@ router.get("/", async (req, res) => {
   }
 });
 
-// GET student by ID
+// GET student by ID (scoped to school)
 router.get("/:id", async (req, res) => {
   try {
     const { id } = req.params;
+    const schoolId = req.schoolId || "SCH-001";
     const result = await pool.query(
       `SELECT s.*, g.full_name as guardian_name, g.phone as guardian_phone, g.email as guardian_email 
        FROM students s 
        LEFT JOIN guardians g ON s.id = g.student_id 
-       WHERE s.id = $1`,
-      [id]
+       WHERE s.id = $1 AND s.school_id = $2`,
+      [id, schoolId]
     );
 
     if (result.rows.length === 0) {
-      return res.status(404).json({ error: "Student not found" });
+      return res.status(404).json({ error: "Student not found in this school" });
     }
     res.json(result.rows[0]);
   } catch (err) {
@@ -52,9 +60,10 @@ router.get("/:id", async (req, res) => {
   }
 });
 
-// POST new student
+// POST new student (assigned to authenticated school)
 router.post("/", async (req, res) => {
   try {
+    const targetSchoolId = req.body.schoolId || req.schoolId || "SCH-001";
     const {
       id,
       fullName,
@@ -72,12 +81,13 @@ router.post("/", async (req, res) => {
       INSERT INTO students (
         id, school_id, full_name, gender, dob, nationality, grade_level, stream, roll_number, residential_address, boarding_status
       )
-      VALUES ($1, 'SCH-001', $2, $3, $4, $5, $6, $7, $8, $9, $10)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
       RETURNING *;
     `;
 
     const values = [
-      id || `STU-SMIA-${Math.floor(Math.random() * 800 + 100)}`,
+      id || `STU-${targetSchoolId}-${Math.floor(Math.random() * 800 + 100)}`,
+      targetSchoolId,
       fullName,
       gender,
       dob,

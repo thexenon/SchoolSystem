@@ -1,9 +1,11 @@
 // Centralized Data Service for Module: Admission and Enrollment
 // Standardized in Ghanaian Cedi (GH₵)
+import { getActiveSchoolId } from "../Platform Administration/schoolAdminAuth";
 
 export const INITIAL_APPLICANTS = [
   {
     id: "APP-2026-101",
+    schoolId: "SCH-001",
     fullName: "Abena Mansa Prempeh",
     firstName: "Abena",
     lastName: "Prempeh",
@@ -66,6 +68,7 @@ export const INITIAL_APPLICANTS = [
   },
   {
     id: "APP-2026-102",
+    schoolId: "SCH-001",
     fullName: "Kofi Boateng Frimpong",
     firstName: "Kofi",
     lastName: "Frimpong",
@@ -127,6 +130,7 @@ export const INITIAL_APPLICANTS = [
   },
   {
     id: "APP-2026-103",
+    schoolId: "SCH-001",
     fullName: "Miriam Esi Sutherland",
     firstName: "Miriam",
     lastName: "Sutherland",
@@ -170,6 +174,7 @@ export const INITIAL_APPLICANTS = [
   },
   {
     id: "APP-2026-104",
+    schoolId: "SCH-001",
     fullName: "Kwesi Emmanuel Darko",
     firstName: "Kwesi",
     lastName: "Darko",
@@ -204,6 +209,7 @@ export const INITIAL_APPLICANTS = [
   },
   {
     id: "APP-2026-105",
+    schoolId: "SCH-001",
     fullName: "Derrick Nii Armah Tagoe",
     firstName: "Derrick",
     lastName: "Tagoe",
@@ -254,17 +260,187 @@ export const INITIAL_APPLICANTS = [
       { name: "BECE_Slip_Derrick.pdf", size: "820 KB", verified: true },
     ],
   },
+  {
+    id: "APP-OHS-201",
+    schoolId: "SCH-002",
+    fullName: "Liam Bouchard",
+    firstName: "Liam",
+    lastName: "Bouchard",
+    gender: "Male",
+    dob: "2010-04-14",
+    nationality: "Canadian",
+    nationalId: "CAN-4910283-9",
+    targetGrade: "Grade 10",
+    stream: "AP Science & Math",
+    academicYear: "2026/2027",
+    boardingStatus: "Day Student",
+    previousSchool: "Rosedale Junior Academy, Toronto",
+    entryExamScore: 92,
+    beceAggregate: null,
+    guardianName: "Helene Bouchard",
+    guardianRelation: "Mother",
+    guardianPhone: "+1 (416) 555-3211",
+    guardianEmail: "helene.b@bouchard.ca",
+    address: "180 Avenue Rd, Toronto, ON",
+    applicationFeePaid: true,
+    applicationFeeAmount: "GH₵250.00",
+    feeReceipt: "RCP-OHS-4401",
+    submissionDate: "2026-11-10",
+    status: "Accepted",
+    reviewScores: {
+      academicScore: 38,
+      entranceExam: 36,
+      interviewScore: 19,
+      compositeRating: 93,
+      reviewer: "Dr. Jonathan Hayes (Academic Director)",
+      reviewDate: "2026-11-12",
+      comments: "Exceptional calculus and physics aptitude.",
+    },
+    admissionDecision: {
+      decision: "Accepted",
+      date: "2026-11-14",
+      decidedBy: "Dr. Jonathan Hayes",
+      assignedClass: "Grade 10 Advanced AP",
+      house: "Maple House",
+      reportingDate: "2027-01-15",
+      tuitionDeposit: "GH₵2,800.00",
+      scholarshipAward: "None",
+      letterGenerated: true,
+    },
+    enrollment: {
+      status: "Enrolled",
+      enrolledDate: "2026-11-18",
+      generatedStudentId: "STU-OHS-004",
+      rollNumber: "10-15",
+      tuitionDepositPaid: true,
+      medicalClearanceReceived: true,
+      codeOfConductSigned: true,
+    },
+    documents: [
+      { name: "Transcript_Liam_Bouchard.pdf", size: "1.2 MB", verified: true },
+    ],
+  },
+  {
+    id: "APP-OHS-202",
+    schoolId: "SCH-002",
+    fullName: "Seraphina Lin",
+    firstName: "Seraphina",
+    lastName: "Lin",
+    gender: "Female",
+    dob: "2010-09-19",
+    nationality: "Canadian",
+    nationalId: "CAN-8821904-2",
+    targetGrade: "Grade 10",
+    stream: "International Baccalaureate",
+    academicYear: "2026/2027",
+    boardingStatus: "Day Student",
+    previousSchool: "Toronto French School",
+    entryExamScore: 89,
+    beceAggregate: null,
+    guardianName: "Dr. Wei Lin",
+    guardianRelation: "Father",
+    guardianPhone: "+1 (416) 555-9088",
+    guardianEmail: "wei.lin@uhn.ca",
+    address: "92 Forest Hill Rd, Toronto, ON",
+    applicationFeePaid: true,
+    applicationFeeAmount: "GH₵250.00",
+    feeReceipt: "RCP-OHS-4402",
+    submissionDate: "2026-11-14",
+    status: "Pending Review",
+    reviewScores: null,
+    admissionDecision: null,
+    enrollment: null,
+    documents: [
+      { name: "Lin_Seraphina_Report.pdf", size: "940 KB", verified: true },
+    ],
+  },
+  {
+    id: "APP-GWP-301",
+    schoolId: "SCH-003",
+    fullName: "Jackson Miller",
+    firstName: "Jackson",
+    lastName: "Miller",
+    gender: "Male",
+    dob: "2011-02-11",
+    nationality: "American",
+    nationalId: "USA-5529104-TX",
+    targetGrade: "Grade 9",
+    stream: "Engineering & Robotics",
+    academicYear: "2026/2027",
+    boardingStatus: "Day Student",
+    previousSchool: "Austin Ridge Academy",
+    entryExamScore: 91,
+    beceAggregate: null,
+    guardianName: "Bradley Miller",
+    guardianRelation: "Father",
+    guardianPhone: "+1 (512) 555-7722",
+    guardianEmail: "bmiller@austineng.com",
+    address: "505 Barton Springs Rd, Austin, TX",
+    applicationFeePaid: true,
+    applicationFeeAmount: "GH₵250.00",
+    feeReceipt: "RCP-GWP-5501",
+    submissionDate: "2026-11-16",
+    status: "Accepted",
+    reviewScores: {
+      academicScore: 37,
+      entranceExam: 38,
+      interviewScore: 18,
+      compositeRating: 93,
+      reviewer: "Harrison Sterling, M.Ed.",
+      reviewDate: "2026-11-18",
+      comments: "Outstanding builder and programmer.",
+    },
+    admissionDecision: {
+      decision: "Accepted",
+      date: "2026-11-19",
+      decidedBy: "Harrison Sterling",
+      assignedClass: "Freshman STEM-A",
+      house: "Cedar House",
+      reportingDate: "2027-01-10",
+      tuitionDeposit: "GH₵2,400.00",
+      scholarshipAward: "None",
+      letterGenerated: true,
+    },
+    enrollment: {
+      status: "Enrolled",
+      enrolledDate: "2026-11-20",
+      generatedStudentId: "STU-GWP-003",
+      rollNumber: "09-12",
+      tuitionDepositPaid: true,
+      medicalClearanceReceived: true,
+      codeOfConductSigned: true,
+    },
+    documents: [
+      { name: "Miller_STEM_Certificate.pdf", size: "850 KB", verified: true },
+    ],
+  },
 ];
 
 const STORAGE_KEY = "sms_admissions_applicants_storage";
 
-export function getApplicants() {
+export function getAllApplicantsRaw() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : INITIAL_APPLICANTS;
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+    return INITIAL_APPLICANTS;
   } catch {
     return INITIAL_APPLICANTS;
   }
+}
+
+/**
+ * Retrieve applicants, strictly scoped by schoolId.
+ * If targetSchoolId is not provided, defaults to active school admin's schoolId.
+ * Pass "ALL" to get all applicants across all schools (platform super admin only).
+ */
+export function getApplicants(targetSchoolId) {
+  const all = getAllApplicantsRaw();
+  if (targetSchoolId === "ALL") return all;
+  const currentSchool = targetSchoolId || getActiveSchoolId() || "SCH-001";
+  return all.filter((a) => (a.schoolId || "SCH-001") === currentSchool);
 }
 
 export function saveApplicants(data) {
@@ -272,27 +448,47 @@ export function saveApplicants(data) {
   window.dispatchEvent(new CustomEvent("admissionsDataChanged", { detail: data }));
 }
 
+export function saveApplicant(applicant) {
+  const all = getAllApplicantsRaw();
+  const schoolId = applicant.schoolId || getActiveSchoolId() || "SCH-001";
+  const updatedRecord = { ...applicant, schoolId };
+  const idx = all.findIndex((a) => a.id === updatedRecord.id);
+  const updatedList = idx >= 0 ? all.map((a, i) => (i === idx ? updatedRecord : a)) : [updatedRecord, ...all];
+  saveApplicants(updatedList);
+  return updatedRecord;
+}
+
+export function getApplicantById(id) {
+  const all = getAllApplicantsRaw();
+  return all.find((a) => a.id === id) || null;
+}
+
 /**
- * Sync with PostgreSQL Backend API when online
+ * Sync with PostgreSQL Backend API when online (scoped by school)
  */
 export async function syncWithPostgres() {
   try {
-    const res = await fetch("http://localhost:5000/api/admissions");
+    const schoolId = getActiveSchoolId();
+    const res = await fetch("http://localhost:5000/api/admissions", {
+      headers: { "X-School-Id": schoolId }
+    });
     if (!res.ok) return null;
     const remoteData = await res.json();
     if (Array.isArray(remoteData) && remoteData.length > 0) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(remoteData));
+      // Merge remote school applicants with local store
+      const all = getAllApplicantsRaw().filter(a => (a.schoolId || "SCH-001") !== schoolId);
+      const merged = [...remoteData, ...all];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
       window.dispatchEvent(new CustomEvent("admissionsDataChanged", { detail: remoteData }));
       return { synced: true, count: remoteData.length };
     }
   } catch (err) {
-    // Backend offline, seamlessly using localStorage
     return { synced: false, error: err.message };
   }
 }
 
-export function getAdmissionsStats() {
-  const applicants = getApplicants();
+export function getAdmissionsStats(targetSchoolId) {
+  const applicants = getApplicants(targetSchoolId);
   const total = applicants.length;
   const accepted = applicants.filter((a) => a.status === "Accepted").length;
   const underReview = applicants.filter((a) => a.status === "Under Review" || a.status === "Pending Review").length;

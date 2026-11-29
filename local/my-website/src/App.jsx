@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { BrowserRouter, Routes, Route, useNavigate } from "react-router-dom";
+import { SchoolTenantProvider } from "./context/SchoolTenantContext";
 import Homepage from "./homepage";
 import {
   Login,
@@ -286,7 +287,8 @@ function SchoolLoginWrapper() {
 function App() {
   return (
     <BrowserRouter>
-      <Routes>
+      <SchoolTenantProvider>
+        <Routes>
         <Route path="/" element={<Homepage />} />
         <Route path="/home" element={<Homepage />} />
         <Route path="/login" element={<ScreenWrapper Component={Login} />} />
@@ -472,6 +474,7 @@ function App() {
         <Route path="/system-health" element={<ScreenWrapper Component={SystemHealth} />} />
         <Route path="/data-management" element={<ScreenWrapper Component={DataManagement} />} />
       </Routes>
+      </SchoolTenantProvider>
     </BrowserRouter>
   );
 }

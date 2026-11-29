@@ -1,5 +1,6 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
+import SchoolTenantBanner from "../components/SchoolTenantBanner";
 import "./AcademicNav.css";
 
 const ACADEMIC_ROUTES = [
@@ -20,6 +21,9 @@ export default function AcademicNav({ activePath, title, subtitle }) {
 
   return (
     <header className="acad-nav-container">
+      {/* Universal Multi-Tenant School Banner */}
+      <SchoolTenantBanner />
+
       {/* Top Brand Banner */}
       <div className="acad-nav-top">
         <div className="acad-nav-brand">

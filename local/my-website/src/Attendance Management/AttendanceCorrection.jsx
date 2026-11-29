@@ -1,19 +1,27 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import AttendanceNav from "./AttendanceNav";
 import "./AttendanceCorrection.css";
-import { ATTENDANCE_CORRECTIONS } from "./attendanceData";
+import { getAttendanceCorrections } from "./attendanceData";
 import { getStudents } from "../Student Management/studentData";
 import SpinningWordsBackground from "../components/SpinningWordsBackground";
 import MotivationQuoteWidget from "../components/MotivationQuoteWidget";
 
 export default function AttendanceCorrection({ onNavigate }) {
-  const [corrections, setCorrections] = useState(ATTENDANCE_CORRECTIONS);
+  const [corrections, setCorrections] = useState(() => getAttendanceCorrections());
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState(null);
+  const [allStudents, setAllStudents] = useState(() => getStudents());
 
-  const allStudents = getStudents("ALL");
+  useEffect(() => {
+    const handleSchoolChanged = () => {
+      setCorrections(getAttendanceCorrections());
+      setAllStudents(getStudents());
+    };
+    window.addEventListener("activeSchoolChanged", handleSchoolChanged);
+    return () => window.removeEventListener("activeSchoolChanged", handleSchoolChanged);
+  }, []);
 
   // Form State
   const [formData, setFormData] = useState({

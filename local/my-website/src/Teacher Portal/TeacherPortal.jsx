@@ -5,6 +5,7 @@ import { getStudents } from "../Student Management/studentData";
 import SpinningWordsBackground from "../components/SpinningWordsBackground";
 import MotivationQuoteWidget from "../components/MotivationQuoteWidget";
 import DailyQuotePopupModal from "../components/DailyQuotePopupModal";
+import SchoolTenantBanner from "../components/SchoolTenantBanner";
 
 const INITIAL_TEACHERS = [
   {
@@ -278,6 +279,9 @@ function TeacherPortal({ onNavigate, onLogout }) {
 
   return (
     <div className="tp-page-wrapper">
+      {/* Universal Multi-Tenant School Banner */}
+      <SchoolTenantBanner />
+
       {/* Interactive 3D Spinning Words Aura */}
       <SpinningWordsBackground speed="normal" />
 

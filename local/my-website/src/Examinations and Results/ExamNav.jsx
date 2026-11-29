@@ -1,5 +1,6 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
+import SchoolTenantBanner from "../components/SchoolTenantBanner";
 import "./ExamNav.css";
 
 const EXAM_NAV_ITEMS = [
@@ -22,6 +23,9 @@ export default function ExamNav({ title, subtitle, badge }) {
 
   return (
     <div className="exam-nav-wrapper">
+      {/* Universal Multi-Tenant School Banner */}
+      <SchoolTenantBanner />
+
       {/* Top Banner Bar */}
       <div className="exam-nav-header">
         <div className="exam-nav-header-left">

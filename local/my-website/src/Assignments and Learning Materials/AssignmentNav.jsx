@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { getUserRoleMode, saveUserRoleMode } from "./assignmentData";
 import DailyQuotePopupModal from "../components/DailyQuotePopupModal";
+import SchoolTenantBanner from "../components/SchoolTenantBanner";
 import "./AssignmentNav.css";
 
 const SCREENS = [
@@ -35,6 +36,9 @@ export default function AssignmentNav({ title, subtitle, badge }) {
 
   return (
     <div className="an-wrapper">
+      {/* Universal Multi-Tenant School Banner */}
+      <SchoolTenantBanner />
+
       <DailyQuotePopupModal
         forceOpen={quoteOpen}
         onClose={() => setQuoteOpen(false)}

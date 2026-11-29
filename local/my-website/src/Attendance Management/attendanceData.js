@@ -1,8 +1,11 @@
-// attendanceData.js - Data store for Attendance Management Module
+// attendanceData.js - Multi-Tenant Data Store for Attendance Management Module
+import { getActiveSchoolId } from "../Platform Administration/schoolAdminAuth";
 
 export const INITIAL_STUDENT_ATTENDANCE = [
+  // St. Mary International Academy (SCH-001)
   {
     id: "ATT-2026-001",
+    schoolId: "SCH-001",
     studentId: "STU-SMIA-002",
     studentName: "Kwame Mensah",
     classGrade: "Grade 11",
@@ -16,6 +19,7 @@ export const INITIAL_STUDENT_ATTENDANCE = [
   },
   {
     id: "ATT-2026-002",
+    schoolId: "SCH-001",
     studentId: "STU-SMIA-001",
     studentName: "Elena Rostova",
     classGrade: "Grade 11",
@@ -29,6 +33,7 @@ export const INITIAL_STUDENT_ATTENDANCE = [
   },
   {
     id: "ATT-2026-003",
+    schoolId: "SCH-001",
     studentId: "STU-SMIA-003",
     studentName: "Lucas Vance",
     classGrade: "Grade 10",
@@ -42,6 +47,7 @@ export const INITIAL_STUDENT_ATTENDANCE = [
   },
   {
     id: "ATT-2026-004",
+    schoolId: "SCH-001",
     studentId: "STU-SMIA-004",
     studentName: "Ama Serwaa",
     classGrade: "Grade 10",
@@ -55,6 +61,7 @@ export const INITIAL_STUDENT_ATTENDANCE = [
   },
   {
     id: "ATT-2026-005",
+    schoolId: "SCH-001",
     studentId: "STU-SMIA-005",
     studentName: "Liam Carter",
     classGrade: "Grade 11",
@@ -68,6 +75,7 @@ export const INITIAL_STUDENT_ATTENDANCE = [
   },
   {
     id: "ATT-2026-006",
+    schoolId: "SCH-001",
     studentId: "STU-SMIA-006",
     studentName: "Sophia Martinez",
     classGrade: "Grade 11",
@@ -79,31 +87,79 @@ export const INITIAL_STUDENT_ATTENDANCE = [
     notes: "Representing school at National Math Olympiad",
     markedBy: "Mr. Harrison Sterling",
   },
+
+  // Oakridge International (SCH-002)
   {
-    id: "ATT-2026-007",
-    studentId: "STU-SMIA-007",
-    studentName: "Kofi Boateng",
-    classGrade: "Grade 11",
-    stream: "Grade 11-A (General Science)",
-    rollNumber: "11A-12",
+    id: "ATT-OAK-001",
+    schoolId: "SCH-002",
+    studentId: "STU-OAK-001",
+    studentName: "Kofi Annan Jr.",
+    classGrade: "Form 3",
+    stream: "Form 3 General Science",
+    rollNumber: "F3-01",
+    date: "2026-11-12",
+    status: "Present",
+    checkInTime: "07:35 AM",
+    notes: "Early arrival, physics lab prep",
+    markedBy: "Mr. Mensah",
+  },
+  {
+    id: "ATT-OAK-002",
+    schoolId: "SCH-002",
+    studentId: "STU-OAK-002",
+    studentName: "Abena Mansa",
+    classGrade: "Form 2",
+    stream: "Form 2 Business",
+    rollNumber: "F2-05",
     date: "2026-11-12",
     status: "Present",
     checkInTime: "07:50 AM",
-    notes: "Present",
-    markedBy: "Mrs. Sarah Jenkins",
+    notes: "Present at roll call",
+    markedBy: "Mrs. Appiah",
   },
   {
-    id: "ATT-2026-008",
-    studentId: "STU-SMIA-008",
-    studentName: "Akosua Osei",
-    classGrade: "Grade 10",
-    stream: "Grade 10-A (Foundation Sciences)",
-    rollNumber: "10A-11",
+    id: "ATT-OAK-003",
+    schoolId: "SCH-002",
+    studentId: "STU-OAK-003",
+    studentName: "Yaw Boateng",
+    classGrade: "Form 1",
+    stream: "Form 1 Arts",
+    rollNumber: "F1-12",
+    date: "2026-11-12",
+    status: "Late",
+    checkInTime: "08:20 AM",
+    notes: "Rainy morning transport delay",
+    markedBy: "Mr. Mensah",
+  },
+
+  // Greenwood High (SCH-003)
+  {
+    id: "ATT-GW-001",
+    schoolId: "SCH-003",
+    studentId: "STU-GW-001",
+    studentName: "Esi Badu",
+    classGrade: "Grade 9",
+    stream: "Grade 9 Alpha",
+    rollNumber: "9A-03",
     date: "2026-11-12",
     status: "Present",
-    checkInTime: "07:52 AM",
-    notes: "Present",
-    markedBy: "Dr. Jonathan Miller",
+    checkInTime: "07:40 AM",
+    notes: "Present at morning assembly",
+    markedBy: "Miss Owusu",
+  },
+  {
+    id: "ATT-GW-002",
+    schoolId: "SCH-003",
+    studentId: "STU-GW-002",
+    studentName: "Kwaku Frimpong",
+    classGrade: "Grade 8",
+    stream: "Grade 8 Beta",
+    rollNumber: "8B-07",
+    date: "2026-11-12",
+    status: "Present",
+    checkInTime: "07:45 AM",
+    notes: "On-time arrival",
+    markedBy: "Mr. Asante",
   },
 ];
 
@@ -118,13 +174,12 @@ export const ATTENDANCE_HISTORY_SAMPLE = [
   { date: "2026-11-03", status: "Excused", checkIn: "—", period: "Full Day", notes: "Official Inter-school STEM fair" },
   { date: "2026-11-02", status: "Present", checkIn: "07:55 AM", period: "Full Day", notes: "Regular attendance" },
   { date: "2026-11-01", status: "Present", checkIn: "07:46 AM", period: "Full Day", notes: "Regular attendance" },
-  { date: "2026-10-31", status: "Present", checkIn: "07:43 AM", period: "Full Day", notes: "Regular attendance" },
-  { date: "2026-10-30", status: "Absent", checkIn: "—", period: "Full Day", notes: "Mild fever (Medical note filed)" },
 ];
 
 export const ATTENDANCE_CORRECTIONS = [
   {
     id: "COR-2026-101",
+    schoolId: "SCH-001",
     studentId: "STU-SMIA-005",
     studentName: "Liam Carter",
     classGrade: "Grade 11-B",
@@ -139,6 +194,7 @@ export const ATTENDANCE_CORRECTIONS = [
   },
   {
     id: "COR-2026-102",
+    schoolId: "SCH-001",
     studentId: "STU-SMIA-003",
     studentName: "Lucas Vance",
     classGrade: "Grade 10-A",
@@ -153,6 +209,7 @@ export const ATTENDANCE_CORRECTIONS = [
   },
   {
     id: "COR-2026-103",
+    schoolId: "SCH-001",
     studentId: "STU-SMIA-006",
     studentName: "Sophia Martinez",
     classGrade: "Grade 11-C",
@@ -165,11 +222,27 @@ export const ATTENDANCE_CORRECTIONS = [
     submittedDate: "2026-11-12",
     status: "Pending Review",
   },
+  {
+    id: "COR-OAK-001",
+    schoolId: "SCH-002",
+    studentId: "STU-OAK-003",
+    studentName: "Yaw Boateng",
+    classGrade: "Form 1",
+    date: "2026-11-10",
+    originalStatus: "Late",
+    requestedStatus: "Excused",
+    reason: "Inter-school bus breakdown along Legon road",
+    requestedBy: "Mr. Mensah",
+    approvedBy: "Dr. Kwesi Appiah (Headmaster)",
+    submittedDate: "2026-11-11",
+    status: "Approved",
+  },
 ];
 
 export const ABSENCE_ALERTS = [
   {
     id: "ALT-2026-901",
+    schoolId: "SCH-001",
     studentId: "STU-SMIA-005",
     studentName: "Liam Carter",
     guardianName: "Mrs. Evelyn Carter",
@@ -184,6 +257,7 @@ export const ABSENCE_ALERTS = [
   },
   {
     id: "ALT-2026-902",
+    schoolId: "SCH-001",
     studentId: "STU-SMIA-009",
     studentName: "Daniel Acheampong",
     guardianName: "Dr. Ernest Acheampong",
@@ -197,24 +271,26 @@ export const ABSENCE_ALERTS = [
     guardianResponse: "Pending Response",
   },
   {
-    id: "ALT-2026-903",
-    studentId: "STU-SMIA-010",
-    studentName: "Fatima Haruna",
-    guardianName: "Alhaji Haruna",
-    guardianPhone: "+233 54 331 8802",
-    guardianEmail: "haruna.enterprises@gmail.com",
-    channel: "WhatsApp & Email",
-    date: "2026-11-11",
-    timeSent: "08:40 AM",
-    message: "NOTICE: Fatima Haruna was marked absent on Nov 11, 2026. Please confirm ward safety.",
+    id: "ALT-OAK-001",
+    schoolId: "SCH-002",
+    studentId: "STU-OAK-003",
+    studentName: "Yaw Boateng",
+    guardianName: "Mr. Kwabena Boateng",
+    guardianPhone: "+233 24 456 7890",
+    guardianEmail: "k.boateng@gmail.com",
+    channel: "SMS",
+    date: "2026-11-12",
+    timeSent: "08:30 AM",
+    message: "NOTICE: Yaw Boateng was marked late at Oakridge International on Nov 12, 2026.",
     deliveryStatus: "Delivered",
-    guardianResponse: "Confirmed via WhatsApp: 'Family bereavement in Tamale.'",
+    guardianResponse: "Parent acknowledged",
   },
 ];
 
 export const STAFF_ATTENDANCE = [
   {
     id: "STF-ATT-001",
+    schoolId: "SCH-001",
     staffId: "TCH-GH-101",
     name: "Mr. Kofi Annan",
     role: "Head of Physics & Robotics",
@@ -228,6 +304,7 @@ export const STAFF_ATTENDANCE = [
   },
   {
     id: "STF-ATT-002",
+    schoolId: "SCH-001",
     staffId: "TCH-2026-102",
     name: "Mrs. Sarah Jenkins",
     role: "Senior Chemistry Faculty",
@@ -241,6 +318,7 @@ export const STAFF_ATTENDANCE = [
   },
   {
     id: "STF-ATT-003",
+    schoolId: "SCH-001",
     staffId: "TCH-2026-103",
     name: "Marcus Brody",
     role: "Senior History Master",
@@ -253,55 +331,60 @@ export const STAFF_ATTENDANCE = [
     terminal: "Biometric Terminal #01 (Main Gate)",
   },
   {
-    id: "STF-ATT-004",
-    staffId: "TCH-2026-104",
-    name: "Dr. Jonathan Miller",
-    role: "Mathematics Master",
-    department: "Department of Sciences & Mathematics",
+    id: "STF-OAK-001",
+    schoolId: "SCH-002",
+    staffId: "STF-OAK-101",
+    name: "Dr. Kwesi Appiah",
+    role: "Headmaster & Academic Dean",
+    department: "Administration",
     date: "2026-11-12",
-    clockIn: "07:30 AM",
-    clockOut: "— (Active)",
-    hoursWorked: "6.2 hrs",
-    status: "On Duty",
-    terminal: "Biometric Terminal #03 (Math Wing)",
-  },
-  {
-    id: "STF-ATT-005",
-    staffId: "ADM-2026-008",
-    name: "Dame Eleanor Vance",
-    role: "Vice Principal & Academic Dean",
-    department: "Central Administration",
-    date: "2026-11-12",
-    clockIn: "06:58 AM",
+    clockIn: "07:05 AM",
     clockOut: "— (Active)",
     hoursWorked: "6.8 hrs",
     status: "On Duty",
-    terminal: "Executive Terminal #01",
+    terminal: "Admin Gate Biometric",
   },
   {
-    id: "STF-ATT-006",
-    staffId: "TCH-2026-105",
-    name: "Mrs. Clara Oswald",
-    role: "Literature Instructor",
-    department: "Department of Languages & Humanities",
+    id: "STF-GW-001",
+    schoolId: "SCH-003",
+    staffId: "STF-GW-101",
+    name: "Mrs. Grace Mensah",
+    role: "Principal",
+    department: "Executive Leadership",
     date: "2026-11-12",
-    clockIn: "08:12 AM",
+    clockIn: "07:10 AM",
     clockOut: "— (Active)",
-    hoursWorked: "5.5 hrs",
-    status: "Late Arrival",
-    terminal: "Biometric Terminal #01 (Main Gate)",
-  },
-  {
-    id: "STF-ATT-007",
-    staffId: "TCH-2026-106",
-    name: "Dr. Margaret Hamilton",
-    role: "Head of Computing & AI",
-    department: "Department of Computing & Digital Innovation",
-    date: "2026-11-12",
-    clockIn: "—",
-    clockOut: "—",
-    hoursWorked: "0.0 hrs",
-    status: "Approved Leave",
-    terminal: "Academic Conference Leave",
+    hoursWorked: "6.6 hrs",
+    status: "On Duty",
+    terminal: "Main Entrance Scanner",
   },
 ];
+
+// Multi-Tenant Scoped Getters
+export function getStudentAttendance(schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
+  return INITIAL_STUDENT_ATTENDANCE.filter(
+    (item) => !item.schoolId || item.schoolId === targetId
+  );
+}
+
+export function getAbsenceAlerts(schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
+  return ABSENCE_ALERTS.filter(
+    (item) => !item.schoolId || item.schoolId === targetId
+  );
+}
+
+export function getAttendanceCorrections(schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
+  return ATTENDANCE_CORRECTIONS.filter(
+    (item) => !item.schoolId || item.schoolId === targetId
+  );
+}
+
+export function getStaffAttendance(schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
+  return STAFF_ATTENDANCE.filter(
+    (item) => !item.schoolId || item.schoolId === targetId
+  );
+}

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import DailyQuotePopupModal from "../components/DailyQuotePopupModal";
+import SchoolTenantBanner from "../components/SchoolTenantBanner";
 import "./AdmissionNav.css";
 
 const SCREENS = [
@@ -21,6 +22,9 @@ export default function AdmissionNav({ title, subtitle, badge }) {
 
   return (
     <div className="adm-nav-wrapper">
+      {/* Universal Multi-Tenant School Banner */}
+      <SchoolTenantBanner />
+
       <DailyQuotePopupModal
         forceOpen={quoteOpen}
         onClose={() => setQuoteOpen(false)}

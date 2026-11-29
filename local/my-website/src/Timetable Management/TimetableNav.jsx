@@ -1,5 +1,6 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
+import SchoolTenantBanner from "../components/SchoolTenantBanner";
 import "./TimetableNav.css";
 
 const TIMETABLE_NAV_ITEMS = [
@@ -17,6 +18,9 @@ export default function TimetableNav({ title, subtitle, badge }) {
 
   return (
     <div className="tt-nav-wrapper">
+      {/* Universal Multi-Tenant School Banner */}
+      <SchoolTenantBanner />
+
       {/* Top Banner Bar */}
       <div className="tt-nav-header">
         <div className="tt-nav-header-left">

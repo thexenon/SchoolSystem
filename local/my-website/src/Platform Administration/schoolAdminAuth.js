@@ -215,9 +215,28 @@ export function switchActiveSchool(schoolId) {
   if (admin) {
     setActiveSchoolAdmin(admin);
     localStorage.setItem(SCHOOL_AUTH_KEY, "true");
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("activeSchoolChanged", { detail: admin }));
+    }
     return admin;
   }
   return null;
+}
+
+/**
+ * Get active school identifier
+ */
+export function getActiveSchoolId() {
+  const admin = getActiveSchoolAdmin();
+  return admin?.schoolId || "SCH-001";
+}
+
+/**
+ * Get active school name
+ */
+export function getActiveSchoolName() {
+  const admin = getActiveSchoolAdmin();
+  return admin?.schoolName || "St. Mary International Academy";
 }
 
 /**

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import DailyQuotePopupModal from "../components/DailyQuotePopupModal";
+import SchoolTenantBanner from "../components/SchoolTenantBanner";
 import "./ReportsNav.css";
 
 const REPORT_TABS = [
@@ -21,6 +22,9 @@ export default function ReportsNav({ title, subtitle, onPrint }) {
 
   return (
     <header className="reports-nav-header no-print">
+      {/* Universal Multi-Tenant School Banner */}
+      <SchoolTenantBanner />
+
       <div className="reports-nav-top">
         <div className="reports-nav-branding">
           <Link to="/" className="reports-back-link" title="Return to School Hub">

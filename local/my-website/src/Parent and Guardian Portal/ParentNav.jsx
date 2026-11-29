@@ -7,6 +7,8 @@ import {
   saveActiveChildId,
 } from "./parentData";
 import DailyQuotePopupModal from "../components/DailyQuotePopupModal";
+import SchoolTenantBanner from "../components/SchoolTenantBanner";
+import { useSchoolTenant } from "../context/SchoolTenantContext";
 import "./ParentNav.css";
 
 export default function ParentNav({ title, subtitle, badge }) {
@@ -14,6 +16,8 @@ export default function ParentNav({ title, subtitle, badge }) {
   const parent = getActiveParent();
   const [activeChildId, setActiveChildIdState] = useState(getActiveChildId());
   const [quoteOpen, setQuoteOpen] = useState(false);
+  const tenant = useSchoolTenant();
+  const schoolName = tenant?.currentSchoolName || "St. Mary International Academy";
 
   const parentChildren = LINKED_CHILDREN.filter((c) =>
     parent.linkedStudentIds.includes(c.id)
@@ -41,6 +45,9 @@ export default function ParentNav({ title, subtitle, badge }) {
 
   return (
     <div className="pn-nav-wrapper">
+      {/* Universal Multi-Tenant School Banner */}
+      <SchoolTenantBanner />
+
       {/* Daily Motivational Quote Popup Modal */}
       <DailyQuotePopupModal
         forceOpen={quoteOpen}
@@ -54,7 +61,7 @@ export default function ParentNav({ title, subtitle, badge }) {
           <div>
             <div className="pn-badge-strip">
               <span className="pn-module-badge">{badge || "Module 11 • Parent & Guardian Portal"}</span>
-              <span className="pn-school-badge">ST. MICHAEL'S INTERNATIONAL ACADEMY</span>
+              <span className="pn-school-badge">{schoolName.toUpperCase()}</span>
             </div>
             <h1 className="pn-page-title">{title || "Parent & Guardian Workstation"}</h1>
             {subtitle && <p className="pn-page-sub">{subtitle}</p>}
