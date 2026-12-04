@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { BrowserRouter, Routes, Route, useNavigate } from "react-router-dom";
+import React, { useState, useEffect, useRef } from "react";
+import { BrowserRouter, Routes, Route, useNavigate, useLocation } from "react-router-dom";
 import { SchoolTenantProvider, useSchoolTenant } from "./context/SchoolTenantContext";
 import Homepage from "./homepage";
 import {
@@ -188,6 +188,19 @@ import {
   isSchoolAdminAuthenticated,
   logoutSchoolAdmin,
 } from "./Platform Administration/schoolAdminAuth";
+import {
+  checkRoleAccess,
+  logoutAllAuth,
+  ROLE_LABELS,
+  getHomeRouteForSession,
+  getAuthSession,
+  lockSession,
+  recordSessionActivity,
+  getSessionIdleRemainingMs,
+  INACTIVITY_TIMEOUT_MS,
+  INACTIVITY_WARNING_MS,
+  ROLE_TO_LOGIN_TAB,
+} from "./Auth and user accounts/authSession";
 
 
 function ScreenWrapper({ Component }) {
@@ -195,39 +208,170 @@ function ScreenWrapper({ Component }) {
   return <Component onNavigate={(screen) => navigate(`/${screen}`)} />;
 }
 
+function AccessDeniedView({ session, allowedRoles, navigate }) {
+  const homeRoute = getHomeRouteForSession(session);
+  return (
+    <div
+      style={{
+        minHeight: "100vh",
+        background: "#0f172a",
+        color: "#f8fafc",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: "24px",
+        fontFamily: "system-ui, -apple-system, sans-serif",
+      }}
+    >
+      <div
+        style={{
+          maxWidth: "540px",
+          width: "100%",
+          background: "#1e293b",
+          border: "1px solid rgba(239, 68, 68, 0.4)",
+          borderRadius: "16px",
+          padding: "32px",
+          textAlign: "center",
+          boxShadow: "0 20px 45px rgba(0,0,0,0.45)",
+        }}
+      >
+        <div style={{ fontSize: "44px", marginBottom: "12px" }}>🚫</div>
+        <h2 style={{ margin: "0 0 8px", fontSize: "22px", color: "#fca5a5" }}>
+          Access Outside Your Authorized Scope
+        </h2>
+        <p style={{ margin: "0 0 20px", fontSize: "14px", color: "#cbd5e1", lineHeight: 1.6 }}>
+          You are currently signed in as <strong>{session.fullName}</strong> (
+          <span style={{ color: "#38bdf8" }}>{ROLE_LABELS[session.role] || session.role}</span>) at{" "}
+          <strong>{session.schoolName}</strong>.
+          <br />
+          This portal requires:{" "}
+          <strong>{(allowedRoles || []).map((r) => ROLE_LABELS[r] || r).join(" or ")}</strong>.
+        </p>
+        <div style={{ display: "flex", gap: "12px", justifyContent: "center", flexWrap: "wrap" }}>
+          <button
+            type="button"
+            onClick={() => navigate(homeRoute)}
+            style={{
+              background: "#4f46e5",
+              color: "#ffffff",
+              border: "none",
+              borderRadius: "8px",
+              padding: "10px 18px",
+              fontWeight: 700,
+              cursor: "pointer",
+            }}
+          >
+            Go to My Authorized Portal →
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              logoutAllAuth();
+              navigate("/login");
+            }}
+            style={{
+              background: "rgba(239, 68, 68, 0.18)",
+              color: "#fca5a5",
+              border: "1px solid rgba(239, 68, 68, 0.4)",
+              borderRadius: "8px",
+              padding: "10px 18px",
+              fontWeight: 700,
+              cursor: "pointer",
+            }}
+          >
+            Sign Out & Switch Account
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /**
- * PlatformProtected: Multi-School Platform Super Admin Authentication Guard
+ * RoleProtected: Strict Role & School-Scoped Route Guard
+ * Requires authentication first, and verifies the signed-in role is within allowedRoles.
  */
-function PlatformProtected({ Component }) {
+function RoleProtected({
+  Component,
+  allowedRoles = [],
+  defaultRole = "Student",
+  studentComponent: StudentComp,
+}) {
   const navigate = useNavigate();
-  const [isAuthenticated, setIsAuthenticated] = useState(() => {
-    return (
-      localStorage.getItem("platform_admin_auth") === "true" ||
-      sessionStorage.getItem("platform_admin_auth") === "true"
-    );
-  });
+  const [, setTick] = useState(0);
+  const { authenticated, authorized, session } = checkRoleAccess(allowedRoles);
 
-  const handleLogout = () => {
-    localStorage.removeItem("platform_admin_auth");
-    sessionStorage.removeItem("platform_admin_auth");
-    localStorage.removeItem("platform_admin_user");
-    sessionStorage.removeItem("platform_admin_user");
-    setIsAuthenticated(false);
-  };
+  useEffect(() => {
+    const refresh = () => setTick((t) => t + 1);
+    window.addEventListener("authSessionChanged", refresh);
+    return () => window.removeEventListener("authSessionChanged", refresh);
+  }, []);
 
-  if (!isAuthenticated) {
+  if (!authenticated) {
     return (
-      <PlatformLogin
-        onSuccess={() => setIsAuthenticated(true)}
+      <Login
+        defaultRole={defaultRole}
+        gateReason={`Sign in required: Please authenticate as ${(allowedRoles || [])
+          .map((r) => ROLE_LABELS[r] || r)
+          .join(" / ")} to access this portal.`}
+        onSuccess={() => setTick((t) => t + 1)}
         onNavigate={(screen) => navigate(`/${screen}`)}
       />
     );
   }
 
+  if (!authorized) {
+    return <AccessDeniedView session={session} allowedRoles={allowedRoles} navigate={navigate} />;
+  }
+
+  const TargetComponent =
+    StudentComp && session.role === "student" ? StudentComp : Component;
+
+  return (
+    <TargetComponent
+      onNavigate={(screen) => navigate(`/${screen}`)}
+      onLogout={() => {
+        logoutAllAuth();
+        navigate("/login");
+      }}
+    />
+  );
+}
+
+/**
+ * PlatformProtected: Multi-School Platform Super Admin Authentication Guard
+ */
+function PlatformProtected({ Component }) {
+  const navigate = useNavigate();
+  const [, setTick] = useState(0);
+  const { authenticated, authorized, session } = checkRoleAccess(["platform_admin"]);
+
+  useEffect(() => {
+    const refresh = () => setTick((t) => t + 1);
+    window.addEventListener("authSessionChanged", refresh);
+    return () => window.removeEventListener("authSessionChanged", refresh);
+  }, []);
+
+  if (!authenticated) {
+    return (
+      <PlatformLogin
+        onSuccess={() => setTick((t) => t + 1)}
+        onNavigate={(screen) => navigate(`/${screen}`)}
+      />
+    );
+  }
+
+  if (!authorized) {
+    return <AccessDeniedView session={session} allowedRoles={["platform_admin"]} navigate={navigate} />;
+  }
+
   return (
     <Component
       onNavigate={(screen) => navigate(`/${screen}`)}
-      onLogout={handleLogout}
+      onLogout={() => {
+        logoutAllAuth();
+        navigate("/platform-login");
+      }}
     />
   );
 }
@@ -243,25 +387,38 @@ function PlatformLoginWrapper() {
 }
 
 /**
- * SchoolProtected: School Administration & Student Management Authentication Guard
- * Requires school administrator login credentials or Multi-School Platform Super Admin authority.
+ * SchoolProtected: School Administration & Management Authentication Guard
+ * Requires school_admin or platform_admin role.
  */
 function SchoolProtected({ Component }) {
   const navigate = useNavigate();
-  const [isAuthenticated, setIsAuthenticated] = useState(() => {
-    return isSchoolAdminAuthenticated();
-  });
+  const [, setTick] = useState(0);
+  const { authenticated, authorized, session } = checkRoleAccess([
+    "school_admin",
+    "platform_admin",
+  ]);
 
-  const handleLogout = () => {
-    logoutSchoolAdmin();
-    setIsAuthenticated(false);
-  };
+  useEffect(() => {
+    const refresh = () => setTick((t) => t + 1);
+    window.addEventListener("authSessionChanged", refresh);
+    return () => window.removeEventListener("authSessionChanged", refresh);
+  }, []);
 
-  if (!isAuthenticated) {
+  if (!authenticated && !isSchoolAdminAuthenticated()) {
     return (
       <SchoolLogin
-        onSuccess={() => setIsAuthenticated(true)}
+        onSuccess={() => setTick((t) => t + 1)}
         onNavigate={(screen) => navigate(`/${screen}`)}
+      />
+    );
+  }
+
+  if (authenticated && !authorized) {
+    return (
+      <AccessDeniedView
+        session={session}
+        allowedRoles={["school_admin", "platform_admin"]}
+        navigate={navigate}
       />
     );
   }
@@ -269,7 +426,11 @@ function SchoolProtected({ Component }) {
   return (
     <Component
       onNavigate={(screen) => navigate(`/${screen}`)}
-      onLogout={handleLogout}
+      onLogout={() => {
+        logoutSchoolAdmin();
+        logoutAllAuth();
+        navigate("/school-login");
+      }}
     />
   );
 }
@@ -288,6 +449,12 @@ function TenantScopedRoutes() {
   const tenant = useSchoolTenant();
   const activeSchoolKey = tenant?.currentSchoolId || "SCH-001";
 
+  const ALL_AUTHENTICATED = ["student", "parent", "teacher", "school_admin", "platform_admin"];
+  const ADMIN_ROLES = ["school_admin", "platform_admin"];
+  const TEACHER_AND_ADMIN = ["teacher", "school_admin", "platform_admin"];
+  const STUDENT_AND_ADMIN = ["student", "school_admin", "platform_admin"];
+  const PARENT_AND_ADMIN = ["parent", "school_admin", "platform_admin"];
+
   return (
     <Routes key={activeSchoolKey}>
       <Route path="/" element={<Homepage />} />
@@ -295,10 +462,10 @@ function TenantScopedRoutes() {
         <Route path="/login" element={<ScreenWrapper Component={Login} />} />
         <Route path="/forgot-password" element={<ScreenWrapper Component={ForgotPassword} />} />
         <Route path="/reset-password" element={<ScreenWrapper Component={ResetPassword} />} />
-        <Route path="/user-profile" element={<ScreenWrapper Component={UserProfile} />} />
-        <Route path="/user-management" element={<ScreenWrapper Component={UserManagement} />} />
-        <Route path="/roles-and-permissions" element={<ScreenWrapper Component={RolesAndPermissions} />} />
-        <Route path="/notifications" element={<ScreenWrapper Component={Notifications} />} />
+        <Route path="/user-profile" element={<RoleProtected Component={UserProfile} allowedRoles={ALL_AUTHENTICATED} defaultRole="Student" />} />
+        <Route path="/user-management" element={<RoleProtected Component={UserManagement} allowedRoles={ADMIN_ROLES} defaultRole="Administrator" />} />
+        <Route path="/roles-and-permissions" element={<RoleProtected Component={RolesAndPermissions} allowedRoles={ADMIN_ROLES} defaultRole="Administrator" />} />
+        <Route path="/notifications" element={<RoleProtected Component={Notifications} allowedRoles={ALL_AUTHENTICATED} defaultRole="Student" />} />
 
         {/* Platform Administration (Multi-School Management) - Password Protected (Overall Boss) */}
         <Route path="/platform-login" element={<PlatformLoginWrapper />} />
@@ -309,7 +476,7 @@ function TenantScopedRoutes() {
         <Route path="/platform-user-management" element={<PlatformProtected Component={PlatformUserManagement} />} />
         <Route path="/platform-audit-logs" element={<PlatformProtected Component={PlatformAuditLogs} />} />
 
-        {/* School Administration Module - Password Protected Gate */}
+        {/* School Administration Module - School Admin / Boss Only */}
         <Route path="/school-login" element={<SchoolLoginWrapper />} />
         <Route path="/school-dashboard" element={<SchoolProtected Component={SchoolDashboard} />} />
         <Route path="/school-profile" element={<SchoolProtected Component={SchoolProfile} />} />
@@ -319,14 +486,24 @@ function TenantScopedRoutes() {
         <Route path="/school-calendar" element={<SchoolProtected Component={SchoolCalendar} />} />
         <Route path="/school-settings" element={<SchoolProtected Component={SchoolSettings} />} />
 
-        {/* Student Management Module - Protected Under School & Platform Admin */}
+        {/* Student Management Module (and shared /student-profile for Student self-view) */}
         <Route path="/student-list" element={<SchoolProtected Component={StudentList} />} />
         <Route path="/register-student" element={<SchoolProtected Component={RegisterStudent} />} />
-        <Route path="/student-profile" element={<SchoolProtected Component={StudentProfile} />} />
+        <Route
+          path="/student-profile"
+          element={
+            <RoleProtected
+              Component={StudentProfile}
+              studentComponent={MyProfile}
+              allowedRoles={STUDENT_AND_ADMIN}
+              defaultRole="Student"
+            />
+          }
+        />
         <Route path="/edit-student" element={<SchoolProtected Component={EditStudent} />} />
         <Route path="/student-enrollment" element={<SchoolProtected Component={StudentEnrollment} />} />
 
-        {/* Module 6: Classes, Subjects and Academic Structure */}
+        {/* Module 6: Classes, Subjects and Academic Structure (Admin Only) */}
         <Route path="/education-levels" element={<SchoolProtected Component={EducationLevels} />} />
         <Route path="/class-management" element={<SchoolProtected Component={ClassManagement} />} />
         <Route path="/streams-and-sections" element={<SchoolProtected Component={StreamsAndSections} />} />
@@ -337,34 +514,44 @@ function TenantScopedRoutes() {
         <Route path="/class-allocation" element={<SchoolProtected Component={ClassAllocation} />} />
         <Route path="/academic-structure-overview" element={<SchoolProtected Component={AcademicStructureOverview} />} />
 
-        {/* Module 7: Attendance Management */}
-        <Route path="/take-attendance" element={<SchoolProtected Component={TakeAttendance} />} />
-        <Route path="/attendance-register" element={<SchoolProtected Component={AttendanceRegister} />} />
-        <Route path="/student-attendance-history" element={<SchoolProtected Component={StudentAttendanceHistory} />} />
-        <Route path="/attendance-correction" element={<SchoolProtected Component={AttendanceCorrection} />} />
+        {/* Module 7: Attendance Management (Teachers + School Admin) */}
+        <Route path="/take-attendance" element={<RoleProtected Component={TakeAttendance} allowedRoles={TEACHER_AND_ADMIN} defaultRole="Staff / Teacher" />} />
+        <Route path="/attendance-register" element={<RoleProtected Component={AttendanceRegister} allowedRoles={TEACHER_AND_ADMIN} defaultRole="Staff / Teacher" />} />
+        <Route path="/student-attendance-history" element={<RoleProtected Component={StudentAttendanceHistory} allowedRoles={TEACHER_AND_ADMIN} defaultRole="Staff / Teacher" />} />
+        <Route path="/attendance-correction" element={<RoleProtected Component={AttendanceCorrection} allowedRoles={TEACHER_AND_ADMIN} defaultRole="Staff / Teacher" />} />
         <Route path="/attendance-reports" element={<SchoolProtected Component={AttendanceReports} />} />
-        <Route path="/absence-alerts" element={<SchoolProtected Component={AbsenceAlerts} />} />
+        <Route path="/absence-alerts" element={<RoleProtected Component={AbsenceAlerts} allowedRoles={TEACHER_AND_ADMIN} defaultRole="Staff / Teacher" />} />
         <Route path="/staff-attendance-register" element={<SchoolProtected Component={StaffAttendanceRegister} />} />
 
         {/* Module 8: Examinations and Results */}
         <Route path="/assessment-setup" element={<SchoolProtected Component={AssessmentSetup} />} />
         <Route path="/examination-management" element={<SchoolProtected Component={ExaminationManagement} />} />
-        <Route path="/marks-entry" element={<SchoolProtected Component={MarksEntry} />} />
-        <Route path="/marks-import" element={<SchoolProtected Component={MarksImport} />} />
+        <Route path="/marks-entry" element={<RoleProtected Component={MarksEntry} allowedRoles={TEACHER_AND_ADMIN} defaultRole="Staff / Teacher" />} />
+        <Route path="/marks-import" element={<RoleProtected Component={MarksImport} allowedRoles={TEACHER_AND_ADMIN} defaultRole="Staff / Teacher" />} />
         <Route path="/results-review" element={<SchoolProtected Component={ResultsReview} />} />
         <Route path="/results-approval" element={<SchoolProtected Component={ResultsApproval} />} />
         <Route path="/grading-system" element={<SchoolProtected Component={GradingSystem} />} />
-        <Route path="/student-results" element={<SchoolProtected Component={StudentResults} />} />
-        <Route path="/report-cards" element={<SchoolProtected Component={ReportCards} />} />
-        <Route path="/class-performance" element={<SchoolProtected Component={ClassPerformance} />} />
+        <Route
+          path="/student-results"
+          element={
+            <RoleProtected
+              Component={StudentResults}
+              studentComponent={MyResults}
+              allowedRoles={["student", "teacher", "school_admin", "platform_admin"]}
+              defaultRole="Student"
+            />
+          }
+        />
+        <Route path="/report-cards" element={<RoleProtected Component={ReportCards} allowedRoles={TEACHER_AND_ADMIN} defaultRole="Staff / Teacher" />} />
+        <Route path="/class-performance" element={<RoleProtected Component={ClassPerformance} allowedRoles={TEACHER_AND_ADMIN} defaultRole="Staff / Teacher" />} />
         <Route path="/results-publication" element={<SchoolProtected Component={ResultsPublication} />} />
         <Route path="/results-correction" element={<SchoolProtected Component={ResultsCorrection} />} />
 
         {/* Module 9: Timetable Management */}
         <Route path="/period-management" element={<SchoolProtected Component={PeriodManagement} />} />
         <Route path="/timetable-builder" element={<SchoolProtected Component={TimetableBuilder} />} />
-        <Route path="/class-timetable" element={<SchoolProtected Component={ClassTimetable} />} />
-        <Route path="/teacher-timetable" element={<SchoolProtected Component={TeacherTimetable} />} />
+        <Route path="/class-timetable" element={<RoleProtected Component={ClassTimetable} allowedRoles={TEACHER_AND_ADMIN} defaultRole="Staff / Teacher" />} />
+        <Route path="/teacher-timetable" element={<RoleProtected Component={TeacherTimetable} allowedRoles={TEACHER_AND_ADMIN} defaultRole="Staff / Teacher" />} />
         <Route path="/room-management" element={<SchoolProtected Component={RoomManagement} />} />
         <Route path="/timetable-conflict-checker" element={<SchoolProtected Component={TimetableConflictChecker} />} />
         <Route path="/substitute-teacher-management" element={<SchoolProtected Component={SubstituteTeacherManagement} />} />
@@ -380,101 +567,299 @@ function TenantScopedRoutes() {
         <Route path="/discounts-and-scholarships" element={<SchoolProtected Component={DiscountsAndScholarships} />} />
         <Route path="/receipts" element={<SchoolProtected Component={Receipts} />} />
         <Route path="/refunds-and-reversals" element={<SchoolProtected Component={RefundsAndReversals} />} />
-        <Route path="/online-payment" element={<ScreenWrapper Component={OnlinePayment} />} />
+        <Route path="/online-payment" element={<RoleProtected Component={OnlinePayment} allowedRoles={["student", "parent", "school_admin", "platform_admin"]} defaultRole="Parent / Guardian" />} />
         <Route path="/payment-reconciliation" element={<SchoolProtected Component={PaymentReconciliation} />} />
         <Route path="/financial-reports" element={<SchoolProtected Component={FinancialReports} />} />
 
-        {/* Module 12: Student Portal (10 Modular Screens) */}
-        <Route path="/student-portal" element={<ScreenWrapper Component={StudentDashboard} />} />
-        <Route path="/student-dashboard" element={<ScreenWrapper Component={StudentDashboard} />} />
-        <Route path="/student-profile" element={<ScreenWrapper Component={MyProfile} />} />
-        <Route path="/student-timetable" element={<ScreenWrapper Component={MyTimetable} />} />
-        <Route path="/student-attendance" element={<ScreenWrapper Component={MyAttendance} />} />
-        <Route path="/student-results" element={<ScreenWrapper Component={MyResults} />} />
-        <Route path="/student-assignments" element={<ScreenWrapper Component={MyAssignments} />} />
-        <Route path="/student-materials" element={<ScreenWrapper Component={LearningMaterials} />} />
-        <Route path="/student-calendar" element={<ScreenWrapper Component={StudentCalendar} />} />
-        <Route path="/student-fees" element={<ScreenWrapper Component={MyFees} />} />
-        <Route path="/student-notifications" element={<ScreenWrapper Component={StudentNotifications} />} />
+        {/* Module 12: Student Portal (Strictly Student or School/Platform Admin) */}
+        <Route path="/student-portal" element={<RoleProtected Component={StudentDashboard} allowedRoles={STUDENT_AND_ADMIN} defaultRole="Student" />} />
+        <Route path="/student-dashboard" element={<RoleProtected Component={StudentDashboard} allowedRoles={STUDENT_AND_ADMIN} defaultRole="Student" />} />
+        <Route path="/student-timetable" element={<RoleProtected Component={MyTimetable} allowedRoles={STUDENT_AND_ADMIN} defaultRole="Student" />} />
+        <Route path="/student-attendance" element={<RoleProtected Component={MyAttendance} allowedRoles={STUDENT_AND_ADMIN} defaultRole="Student" />} />
+        <Route path="/student-assignments" element={<RoleProtected Component={MyAssignments} allowedRoles={STUDENT_AND_ADMIN} defaultRole="Student" />} />
+        <Route path="/student-materials" element={<RoleProtected Component={LearningMaterials} allowedRoles={STUDENT_AND_ADMIN} defaultRole="Student" />} />
+        <Route path="/student-calendar" element={<RoleProtected Component={StudentCalendar} allowedRoles={STUDENT_AND_ADMIN} defaultRole="Student" />} />
+        <Route path="/student-fees" element={<RoleProtected Component={MyFees} allowedRoles={STUDENT_AND_ADMIN} defaultRole="Student" />} />
+        <Route path="/student-notifications" element={<RoleProtected Component={StudentNotifications} allowedRoles={STUDENT_AND_ADMIN} defaultRole="Student" />} />
 
-        {/* Dedicated Teacher Workstation Portal */}
-        <Route path="/teacher-portal" element={<ScreenWrapper Component={TeacherPortal} />} />
+        {/* Dedicated Teacher Workstation Portal (Strictly Teacher or School/Platform Admin) */}
+        <Route path="/teacher-portal" element={<RoleProtected Component={TeacherPortal} allowedRoles={TEACHER_AND_ADMIN} defaultRole="Staff / Teacher" />} />
 
-        {/* Module 11: Parent and Guardian Portal */}
-        <Route path="/parent-dashboard" element={<ScreenWrapper Component={ParentDashboard} />} />
-        <Route path="/my-children" element={<ScreenWrapper Component={MyChildren} />} />
-        <Route path="/child-profile" element={<ScreenWrapper Component={ChildProfile} />} />
-        <Route path="/child-attendance" element={<ScreenWrapper Component={ChildAttendance} />} />
-        <Route path="/child-results" element={<ScreenWrapper Component={ChildResults} />} />
-        <Route path="/parent-fee-statements" element={<ScreenWrapper Component={ParentFeeStatements} />} />
-        <Route path="/parent-fee-payment" element={<ScreenWrapper Component={ParentFeePayment} />} />
-        <Route path="/school-announcements" element={<ScreenWrapper Component={SchoolAnnouncements} />} />
-        <Route path="/parent-calendar" element={<ScreenWrapper Component={ParentSchoolCalendar} />} />
-        <Route path="/contact-school" element={<ScreenWrapper Component={ContactSchool} />} />
+        {/* Module 11: Parent and Guardian Portal (Strictly Parent or School/Platform Admin) */}
+        <Route path="/parent-dashboard" element={<RoleProtected Component={ParentDashboard} allowedRoles={PARENT_AND_ADMIN} defaultRole="Parent / Guardian" />} />
+        <Route path="/my-children" element={<RoleProtected Component={MyChildren} allowedRoles={PARENT_AND_ADMIN} defaultRole="Parent / Guardian" />} />
+        <Route path="/child-profile" element={<RoleProtected Component={ChildProfile} allowedRoles={PARENT_AND_ADMIN} defaultRole="Parent / Guardian" />} />
+        <Route path="/child-attendance" element={<RoleProtected Component={ChildAttendance} allowedRoles={PARENT_AND_ADMIN} defaultRole="Parent / Guardian" />} />
+        <Route path="/child-results" element={<RoleProtected Component={ChildResults} allowedRoles={PARENT_AND_ADMIN} defaultRole="Parent / Guardian" />} />
+        <Route path="/parent-fee-statements" element={<RoleProtected Component={ParentFeeStatements} allowedRoles={PARENT_AND_ADMIN} defaultRole="Parent / Guardian" />} />
+        <Route path="/parent-fee-payment" element={<RoleProtected Component={ParentFeePayment} allowedRoles={PARENT_AND_ADMIN} defaultRole="Parent / Guardian" />} />
+        <Route path="/school-announcements" element={<RoleProtected Component={SchoolAnnouncements} allowedRoles={PARENT_AND_ADMIN} defaultRole="Parent / Guardian" />} />
+        <Route path="/parent-calendar" element={<RoleProtected Component={ParentSchoolCalendar} allowedRoles={PARENT_AND_ADMIN} defaultRole="Parent / Guardian" />} />
+        <Route path="/contact-school" element={<RoleProtected Component={ContactSchool} allowedRoles={PARENT_AND_ADMIN} defaultRole="Parent / Guardian" />} />
 
         {/* Module 13: Assignments and Learning Materials */}
-        <Route path="/assignment-list" element={<ScreenWrapper Component={AssignmentList} />} />
-        <Route path="/create-assignment" element={<ScreenWrapper Component={CreateAssignment} />} />
-        <Route path="/assignment-details" element={<ScreenWrapper Component={AssignmentDetails} />} />
-        <Route path="/student-submissions" element={<ScreenWrapper Component={StudentSubmissions} />} />
-        <Route path="/submission-review" element={<ScreenWrapper Component={SubmissionReview} />} />
-        <Route path="/grading-feedback" element={<ScreenWrapper Component={GradingAndFeedback} />} />
-        <Route path="/learning-resources" element={<ScreenWrapper Component={LearningResources} />} />
+        <Route path="/assignment-list" element={<RoleProtected Component={AssignmentList} allowedRoles={["teacher", "student", "school_admin", "platform_admin"]} defaultRole="Staff / Teacher" />} />
+        <Route path="/create-assignment" element={<RoleProtected Component={CreateAssignment} allowedRoles={TEACHER_AND_ADMIN} defaultRole="Staff / Teacher" />} />
+        <Route path="/assignment-details" element={<RoleProtected Component={AssignmentDetails} allowedRoles={["teacher", "student", "school_admin", "platform_admin"]} defaultRole="Staff / Teacher" />} />
+        <Route path="/student-submissions" element={<RoleProtected Component={StudentSubmissions} allowedRoles={TEACHER_AND_ADMIN} defaultRole="Staff / Teacher" />} />
+        <Route path="/submission-review" element={<RoleProtected Component={SubmissionReview} allowedRoles={TEACHER_AND_ADMIN} defaultRole="Staff / Teacher" />} />
+        <Route path="/grading-feedback" element={<RoleProtected Component={GradingAndFeedback} allowedRoles={TEACHER_AND_ADMIN} defaultRole="Staff / Teacher" />} />
+        <Route path="/learning-resources" element={<RoleProtected Component={LearningResources} allowedRoles={["teacher", "student", "school_admin", "platform_admin"]} defaultRole="Staff / Teacher" />} />
 
-        {/* Module 14: Admission and Enrollment (9 Screens) */}
-        <Route path="/admissions-dashboard" element={<ScreenWrapper Component={AdmissionsDashboard} />} />
-        <Route path="/application-form" element={<ScreenWrapper Component={ApplicationForm} />} />
-        <Route path="/applicant-list" element={<ScreenWrapper Component={ApplicantList} />} />
-        <Route path="/applicant-profile" element={<ScreenWrapper Component={ApplicantProfile} />} />
-        <Route path="/application-review" element={<ScreenWrapper Component={ApplicationReview} />} />
-        <Route path="/admission-decisions" element={<ScreenWrapper Component={AdmissionDecisions} />} />
-        <Route path="/admission-letters" element={<ScreenWrapper Component={AdmissionLetters} />} />
-        <Route path="/enrollment-confirmation" element={<ScreenWrapper Component={EnrollmentConfirmation} />} />
-        <Route path="/admissions-reports" element={<ScreenWrapper Component={AdmissionsReports} />} />
+        {/* Module 14: Admission and Enrollment (School Admin / Boss) */}
+        <Route path="/admissions-dashboard" element={<SchoolProtected Component={AdmissionsDashboard} />} />
+        <Route path="/application-form" element={<SchoolProtected Component={ApplicationForm} />} />
+        <Route path="/applicant-list" element={<SchoolProtected Component={ApplicantList} />} />
+        <Route path="/applicant-profile" element={<SchoolProtected Component={ApplicantProfile} />} />
+        <Route path="/application-review" element={<SchoolProtected Component={ApplicationReview} />} />
+        <Route path="/admission-decisions" element={<SchoolProtected Component={AdmissionDecisions} />} />
+        <Route path="/admission-letters" element={<SchoolProtected Component={AdmissionLetters} />} />
+        <Route path="/enrollment-confirmation" element={<SchoolProtected Component={EnrollmentConfirmation} />} />
+        <Route path="/admissions-reports" element={<SchoolProtected Component={AdmissionsReports} />} />
 
-        {/* Module 17: Inventory and Asset Management (9 Screens) */}
-        <Route path="/inventory-dashboard" element={<ScreenWrapper Component={InventoryDashboard} />} />
-        <Route path="/inventory-list" element={<ScreenWrapper Component={InventoryList} />} />
-        <Route path="/inventory-item-edit" element={<ScreenWrapper Component={AddEditItem} />} />
-        <Route path="/stock-movements" element={<ScreenWrapper Component={StockMovements} />} />
-        <Route path="/supplier-management" element={<ScreenWrapper Component={SupplierManagement} />} />
-        <Route path="/purchase-requests" element={<ScreenWrapper Component={PurchaseRequests} />} />
-        <Route path="/asset-register" element={<ScreenWrapper Component={AssetRegister} />} />
-        <Route path="/maintenance-records" element={<ScreenWrapper Component={MaintenanceRecords} />} />
-        <Route path="/inventory-reports" element={<ScreenWrapper Component={InventoryReports} />} />
+        {/* Module 17: Inventory and Asset Management (School Admin / Boss) */}
+        <Route path="/inventory-dashboard" element={<SchoolProtected Component={InventoryDashboard} />} />
+        <Route path="/inventory-list" element={<SchoolProtected Component={InventoryList} />} />
+        <Route path="/inventory-item-edit" element={<SchoolProtected Component={AddEditItem} />} />
+        <Route path="/stock-movements" element={<SchoolProtected Component={StockMovements} />} />
+        <Route path="/supplier-management" element={<SchoolProtected Component={SupplierManagement} />} />
+        <Route path="/purchase-requests" element={<SchoolProtected Component={PurchaseRequests} />} />
+        <Route path="/asset-register" element={<SchoolProtected Component={AssetRegister} />} />
+        <Route path="/maintenance-records" element={<SchoolProtected Component={MaintenanceRecords} />} />
+        <Route path="/inventory-reports" element={<SchoolProtected Component={InventoryReports} />} />
 
-        {/* Module 18: Communication and Notifications (7 Screens) */}
-        <Route path="/announcements" element={<ScreenWrapper Component={Announcements} />} />
-        <Route path="/compose-message" element={<ScreenWrapper Component={ComposeMessage} />} />
-        <Route path="/notification-centre" element={<ScreenWrapper Component={NotificationCentre} />} />
-        <Route path="/email-notifications" element={<ScreenWrapper Component={EmailNotifications} />} />
-        <Route path="/sms-notifications" element={<ScreenWrapper Component={SMSNotifications} />} />
-        <Route path="/notification-templates" element={<ScreenWrapper Component={NotificationTemplates} />} />
-        <Route path="/communication-history" element={<ScreenWrapper Component={CommunicationHistory} />} />
+        {/* Module 18: Communication and Notifications */}
+        <Route path="/announcements" element={<RoleProtected Component={Announcements} allowedRoles={TEACHER_AND_ADMIN} defaultRole="Staff / Teacher" />} />
+        <Route path="/compose-message" element={<RoleProtected Component={ComposeMessage} allowedRoles={TEACHER_AND_ADMIN} defaultRole="Staff / Teacher" />} />
+        <Route path="/notification-centre" element={<RoleProtected Component={NotificationCentre} allowedRoles={TEACHER_AND_ADMIN} defaultRole="Staff / Teacher" />} />
+        <Route path="/email-notifications" element={<SchoolProtected Component={EmailNotifications} />} />
+        <Route path="/sms-notifications" element={<SchoolProtected Component={SMSNotifications} />} />
+        <Route path="/notification-templates" element={<SchoolProtected Component={NotificationTemplates} />} />
+        <Route path="/communication-history" element={<SchoolProtected Component={CommunicationHistory} />} />
 
-        {/* Module 19: Reports and Analytics (9 Screens) */}
-        <Route path="/enrollment-reports" element={<ScreenWrapper Component={EnrollmentReports} />} />
-        <Route path="/attendance-analytics-reports" element={<ScreenWrapper Component={AttendanceAnalyticsReports} />} />
-        <Route path="/academic-reports" element={<ScreenWrapper Component={AcademicReports} />} />
-        <Route path="/fee-collection-reports" element={<ScreenWrapper Component={FeeCollectionReports} />} />
-        <Route path="/outstanding-fees-reports" element={<ScreenWrapper Component={OutstandingFeesReports} />} />
-        <Route path="/staff-reports" element={<ScreenWrapper Component={StaffReports} />} />
-        <Route path="/admissions-analytics-reports" element={<ScreenWrapper Component={AdmissionsAnalyticsReports} />} />
-        <Route path="/custom-report-builder" element={<ScreenWrapper Component={CustomReportBuilder} />} />
-        <Route path="/export-centre" element={<ScreenWrapper Component={ExportCentre} />} />
+        {/* Module 19: Reports and Analytics (School Admin / Boss) */}
+        <Route path="/enrollment-reports" element={<SchoolProtected Component={EnrollmentReports} />} />
+        <Route path="/attendance-analytics-reports" element={<SchoolProtected Component={AttendanceAnalyticsReports} />} />
+        <Route path="/academic-reports" element={<SchoolProtected Component={AcademicReports} />} />
+        <Route path="/fee-collection-reports" element={<SchoolProtected Component={FeeCollectionReports} />} />
+        <Route path="/outstanding-fees-reports" element={<SchoolProtected Component={OutstandingFeesReports} />} />
+        <Route path="/staff-reports" element={<SchoolProtected Component={StaffReports} />} />
+        <Route path="/admissions-analytics-reports" element={<SchoolProtected Component={AdmissionsAnalyticsReports} />} />
+        <Route path="/custom-report-builder" element={<SchoolProtected Component={CustomReportBuilder} />} />
+        <Route path="/export-centre" element={<SchoolProtected Component={ExportCentre} />} />
 
-        {/* Module 20: System Settings, Security and Audit (10 Screens) */}
-        <Route path="/system-school-settings" element={<ScreenWrapper Component={SystemSchoolSettings} />} />
-        <Route path="/role-permission-settings" element={<ScreenWrapper Component={RolePermissionSettings} />} />
-        <Route path="/security-settings" element={<ScreenWrapper Component={SecuritySettings} />} />
-        <Route path="/login-history" element={<ScreenWrapper Component={LoginHistory} />} />
-        <Route path="/audit-logs" element={<ScreenWrapper Component={AuditLogs} />} />
-        <Route path="/integration-settings" element={<ScreenWrapper Component={IntegrationSettings} />} />
-        <Route path="/import-export-jobs" element={<ScreenWrapper Component={ImportExportJobs} />} />
-        <Route path="/backup-status" element={<ScreenWrapper Component={BackupStatus} />} />
-        <Route path="/system-health" element={<ScreenWrapper Component={SystemHealth} />} />
-        <Route path="/data-management" element={<ScreenWrapper Component={DataManagement} />} />
+        {/* Module 20: System Settings, Security and Audit (School Admin / Boss) */}
+        <Route path="/system-school-settings" element={<SchoolProtected Component={SystemSchoolSettings} />} />
+        <Route path="/role-permission-settings" element={<SchoolProtected Component={RolePermissionSettings} />} />
+        <Route path="/security-settings" element={<SchoolProtected Component={SecuritySettings} />} />
+        <Route path="/login-history" element={<SchoolProtected Component={LoginHistory} />} />
+        <Route path="/audit-logs" element={<SchoolProtected Component={AuditLogs} />} />
+        <Route path="/integration-settings" element={<SchoolProtected Component={IntegrationSettings} />} />
+        <Route path="/import-export-jobs" element={<SchoolProtected Component={ImportExportJobs} />} />
+        <Route path="/backup-status" element={<SchoolProtected Component={BackupStatus} />} />
+        <Route path="/system-health" element={<SchoolProtected Component={SystemHealth} />} />
+        <Route path="/data-management" element={<SchoolProtected Component={DataManagement} />} />
       </Routes>
+  );
+}
+
+/**
+ * SessionSecurityMonitor:
+ * Automatically locks the active authenticated session and returns to /login
+ * when the user leaves the website (tab hidden / pagehide) or becomes inactive.
+ */
+function SessionSecurityMonitor() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [session, setSession] = useState(() => getAuthSession());
+  const [warningSeconds, setWarningSeconds] = useState(null);
+  const latestPathRef = useRef(`${location.pathname}${location.search}`);
+  const lastThrottleRef = useRef(0);
+
+  useEffect(() => {
+    latestPathRef.current = `${location.pathname}${location.search}`;
+  }, [location.pathname, location.search]);
+
+  useEffect(() => {
+    const syncSession = () => setSession(getAuthSession());
+    window.addEventListener("authSessionChanged", syncSession);
+    window.addEventListener("authSessionLocked", syncSession);
+    window.addEventListener("storage", syncSession);
+    return () => {
+      window.removeEventListener("authSessionChanged", syncSession);
+      window.removeEventListener("authSessionLocked", syncSession);
+      window.removeEventListener("storage", syncSession);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!session) {
+      setWarningSeconds(null);
+      return;
+    }
+
+    recordSessionActivity();
+
+    const triggerLock = (reason) => {
+      const active = getAuthSession();
+      if (!active) return;
+
+      const currentPath = latestPathRef.current;
+      const isAuthPage =
+        currentPath.startsWith("/login") ||
+        currentPath.startsWith("/school-login") ||
+        currentPath.startsWith("/platform-login");
+
+      const lockInfo = lockSession(reason, isAuthPage ? null : currentPath);
+      setSession(null);
+      setWarningSeconds(null);
+
+      const loginRole = lockInfo.loginRole || ROLE_TO_LOGIN_TAB[active.role] || "Student";
+      const params = new URLSearchParams();
+      params.set("locked", reason);
+      params.set("role", loginRole);
+      if (lockInfo.redirectPath && !lockInfo.redirectPath.startsWith("/login")) {
+        params.set("redirect", lockInfo.redirectPath);
+      }
+      navigate(`/login?${params.toString()}`, { replace: true });
+    };
+
+    const handleActivity = () => {
+      const now = Date.now();
+      if (now - lastThrottleRef.current < 800) return;
+      lastThrottleRef.current = now;
+      recordSessionActivity(now);
+      setWarningSeconds((prev) => (prev !== null ? null : prev));
+    };
+
+    const activityEvents = [
+      "mousemove",
+      "mousedown",
+      "keydown",
+      "scroll",
+      "touchstart",
+      "click",
+      "pointerdown",
+    ];
+    activityEvents.forEach((evt) =>
+      window.addEventListener(evt, handleActivity, { passive: true })
+    );
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "hidden") {
+        triggerLock("left");
+      }
+    };
+
+    const handlePageHide = () => {
+      const active = getAuthSession();
+      if (active) {
+        lockSession("left", latestPathRef.current);
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    window.addEventListener("pagehide", handlePageHide);
+
+    const idleInterval = setInterval(() => {
+      const active = getAuthSession();
+      if (!active) {
+        triggerLock("inactive");
+        return;
+      }
+
+      const remaining = getSessionIdleRemainingMs(INACTIVITY_TIMEOUT_MS);
+      if (remaining <= 0) {
+        triggerLock("inactive");
+      } else if (remaining <= INACTIVITY_WARNING_MS) {
+        setWarningSeconds(Math.ceil(remaining / 1000));
+      } else {
+        setWarningSeconds((prev) => (prev !== null ? null : prev));
+      }
+    }, 1000);
+
+    return () => {
+      clearInterval(idleInterval);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      window.removeEventListener("pagehide", handlePageHide);
+      activityEvents.forEach((evt) =>
+        window.removeEventListener(evt, handleActivity)
+      );
+    };
+  }, [session?.userId, session?.role, navigate]);
+
+  if (!session || warningSeconds === null) {
+    return null;
+  }
+
+  return (
+    <div
+      style={{
+        position: "fixed",
+        bottom: "20px",
+        right: "20px",
+        zIndex: 99999,
+        maxWidth: "380px",
+        background: "rgba(15, 23, 42, 0.96)",
+        border: "1px solid rgba(245, 158, 11, 0.65)",
+        borderRadius: "14px",
+        padding: "14px 18px",
+        color: "#fef3c7",
+        boxShadow: "0 14px 36px rgba(0, 0, 0, 0.55)",
+        backdropFilter: "blur(12px)",
+        fontFamily: "system-ui, -apple-system, sans-serif",
+      }}
+    >
+      <div style={{ fontWeight: 700, fontSize: "13.5px", marginBottom: "6px" }}>
+        ⏱️ Inactivity Auto-Lock in {warningSeconds}s
+      </div>
+      <div style={{ fontSize: "12.5px", color: "#cbd5e1", marginBottom: "10px", lineHeight: 1.45 }}>
+        Your portal will lock and return to the login screen due to inactivity.
+      </div>
+      <div style={{ display: "flex", gap: "8px" }}>
+        <button
+          type="button"
+          onClick={() => {
+            recordSessionActivity();
+            setWarningSeconds(null);
+          }}
+          style={{
+            flex: 1,
+            background: "#4f46e5",
+            color: "#ffffff",
+            border: "none",
+            borderRadius: "8px",
+            padding: "7px 12px",
+            fontSize: "12px",
+            fontWeight: 700,
+            cursor: "pointer",
+          }}
+        >
+          Stay Signed In
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            lockSession("inactive", latestPathRef.current);
+            setSession(null);
+            setWarningSeconds(null);
+            navigate("/login?locked=inactive", { replace: true });
+          }}
+          style={{
+            background: "rgba(239, 68, 68, 0.2)",
+            color: "#fca5a5",
+            border: "1px solid rgba(239, 68, 68, 0.45)",
+            borderRadius: "8px",
+            padding: "7px 12px",
+            fontSize: "12px",
+            fontWeight: 700,
+            cursor: "pointer",
+          }}
+        >
+          Lock Now
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -482,6 +867,7 @@ function App() {
   return (
     <BrowserRouter>
       <SchoolTenantProvider>
+        <SessionSecurityMonitor />
         <TenantScopedRoutes />
       </SchoolTenantProvider>
     </BrowserRouter>

@@ -6,6 +6,7 @@ import {
   authenticateSchoolAdmin,
   switchActiveSchool,
 } from "../Platform Administration/schoolAdminAuth";
+import { setAuthSession } from "../Auth and user accounts/authSession";
 
 function SchoolLogin({ onSuccess, onNavigate }) {
   const schoolAdmins = getSchoolAdmins();
@@ -72,6 +73,17 @@ function SchoolLogin({ onSuccess, onNavigate }) {
         } else {
           sessionStorage.setItem("school_admin_auth", "true");
         }
+        setAuthSession(
+          {
+            role: res.isPlatformBoss ? "platform_admin" : "school_admin",
+            userId: res.isPlatformBoss ? "PLATFORM-BOSS" : res.admin?.id || "ADMIN",
+            fullName: res.isPlatformBoss ? "Platform Super Admin" : res.admin?.adminName || "School Administrator",
+            email: res.admin?.email || email.trim(),
+            schoolId: res.admin?.schoolId || "SCH-001",
+            schoolName: res.admin?.schoolName || "School Administration",
+          },
+          rememberSession
+        );
 
         const institution = res.admin?.schoolName || "School Administration";
         setAlert({

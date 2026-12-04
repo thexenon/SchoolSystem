@@ -2,6 +2,12 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import "./homepage.css";
 import SpinningWordsBackground from "./components/SpinningWordsBackground";
+import {
+  getAuthSession,
+  logoutAllAuth,
+  ROLE_LABELS,
+  getHomeRouteForSession,
+} from "./Auth and user accounts/authSession";
 
 // Import all screenshots and assets from assets directory
 import slide1 from "./assets/Screenshot From 2026-10-13 06-35-25.png";
@@ -9,6 +15,20 @@ import slide2 from "./assets/Screenshot From 2026-10-13 06-36-12.png";
 import slide3 from "./assets/Screenshot From 2026-10-13 06-36-24.png";
 import slide4 from "./assets/Screenshot From 2026-09-19 18-38-18.png";
 import slide5 from "./assets/hero.png";
+
+const PORTAL_SHORTCUTS = [
+  { to: "/student-dashboard", icon: "🎓", label: "Student Portal", allowedRoles: ["student", "school_admin", "platform_admin"], loginRole: "Student" },
+  { to: "/teacher-portal", icon: "👨‍🏫", label: "Teacher & Faculty Portal", allowedRoles: ["teacher", "school_admin", "platform_admin"], loginRole: "Staff / Teacher" },
+  { to: "/parent-dashboard", icon: "👨‍👩‍👧", label: "Parent & Guardian Portal", allowedRoles: ["parent", "school_admin", "platform_admin"], loginRole: "Parent / Guardian" },
+  { to: "/assignment-list", icon: "📁", label: "Assignments & Learning Materials", allowedRoles: ["student", "teacher", "school_admin", "platform_admin"], loginRole: "Student" },
+  { to: "/admissions-dashboard", icon: "🏛️", label: "Admissions & Enrollment", allowedRoles: ["school_admin", "platform_admin"], loginRole: "Administrator" },
+  { to: "/inventory-dashboard", icon: "📦", label: "Inventory & Asset Management", allowedRoles: ["school_admin", "platform_admin"], loginRole: "Administrator" },
+  { to: "/announcements", icon: "📢", label: "Communication & Notifications", allowedRoles: ["teacher", "school_admin", "platform_admin"], loginRole: "Staff / Teacher" },
+  { to: "/enrollment-reports", icon: "📊", label: "Reports & Executive Analytics", allowedRoles: ["school_admin", "platform_admin"], loginRole: "Administrator" },
+  { to: "/system-school-settings", icon: "🛡️", label: "System Settings & Security", allowedRoles: ["school_admin", "platform_admin"], loginRole: "Administrator" },
+  { to: "/school-dashboard", icon: "🏫", label: "School Administration", allowedRoles: ["school_admin", "platform_admin"], loginRole: "Administrator" },
+  { to: "/platform-dashboard", icon: "🌐", label: "Multi-School Admin (Boss)", allowedRoles: ["platform_admin"], loginRole: "Administrator" },
+];
 
 const SLIDES = [
   {
@@ -72,6 +92,17 @@ const MOTIVATIONS = [
 function Homepage() {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [authSession, setAuthSession] = useState(() => getAuthSession());
+
+  useEffect(() => {
+    const syncAuth = () => setAuthSession(getAuthSession());
+    window.addEventListener("authSessionChanged", syncAuth);
+    window.addEventListener("storage", syncAuth);
+    return () => {
+      window.removeEventListener("authSessionChanged", syncAuth);
+      window.removeEventListener("storage", syncAuth);
+    };
+  }, []);
 
   // Auto-play slideshow every 3.8 seconds unless paused
   useEffect(() => {
@@ -196,44 +227,76 @@ function Homepage() {
           ))}
         </div>
 
-        {/* Quick Portal Access Bar */}
+        {/* Auth Scope Status Bar */}
+        <div className="hub-auth-strip">
+          {authSession ? (
+            <>
+              <div className="hub-auth-meta">
+                <span className="hub-role-badge">
+                  🔐 {ROLE_LABELS[authSession.role] || authSession.role}
+                </span>
+                <span>
+                  Signed in as <strong>{authSession.fullName}</strong> • {authSession.schoolName}
+                </span>
+              </div>
+              <div className="hub-auth-controls">
+                <Link to={getHomeRouteForSession(authSession)} className="hub-action-btn hub-action-primary">
+                  <span>🧭</span> My Portal
+                </Link>
+                <button
+                  type="button"
+                  className="hub-signout-btn"
+                  onClick={() => logoutAllAuth()}
+                >
+                  🚪 Sign Out
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="hub-auth-meta">
+                <span className="hub-role-badge">🔒 Authentication Required</span>
+                <span>
+                  Sign in as a Student, Parent, Teacher, or Administrator to access portals within your scope.
+                </span>
+              </div>
+              <div className="hub-auth-controls">
+                <Link to="/login" className="hub-action-btn hub-action-primary">
+                  <span>🔐</span> Portal Sign In
+                </Link>
+              </div>
+            </>
+          )}
+        </div>
+
+        {/* Role-Scoped Quick Portal Access Bar */}
         <div className="hub-actions">
           <Link to="/login" className="hub-action-btn hub-action-primary">
-            <span>🔐</span> Portal Sign In
+            <span>🔐</span> {authSession ? "Switch Account / Sign In" : "Sign In to Continue"}
           </Link>
-          <Link to="/student-portal" className="hub-action-btn hub-action-secondary">
-            <span>🎓</span> Student Portal
-          </Link>
-          <Link to="/teacher-portal" className="hub-action-btn hub-action-secondary">
-            <span>👨‍🏫</span> Teacher & Faculty Portal
-          </Link>
-          <Link to="/parent-dashboard" className="hub-action-btn hub-action-secondary">
-            <span>👨‍👩‍👧</span> Parent & Guardian Portal
-          </Link>
-          <Link to="/assignment-list" className="hub-action-btn hub-action-secondary">
-            <span>📁</span> Assignments & Learning Materials
-          </Link>
-          <Link to="/admissions-dashboard" className="hub-action-btn hub-action-secondary">
-            <span>🏛️</span> Admissions & Enrollment
-          </Link>
-          <Link to="/inventory-dashboard" className="hub-action-btn hub-action-secondary">
-            <span>📦</span> Inventory & Asset Management
-          </Link>
-          <Link to="/announcements" className="hub-action-btn hub-action-secondary">
-            <span>📢</span> Communication & Notifications
-          </Link>
-          <Link to="/enrollment-reports" className="hub-action-btn hub-action-secondary">
-            <span>📊</span> Reports & Executive Analytics
-          </Link>
-          <Link to="/system-school-settings" className="hub-action-btn hub-action-secondary">
-            <span>🛡️</span> System Settings & Security
-          </Link>
-          <Link to="/school-dashboard" className="hub-action-btn hub-action-secondary">
-            <span>🏫</span> School Administration
-          </Link>
-          <Link to="/platform-dashboard" className="hub-action-btn hub-action-secondary">
-            <span>🌐</span> Multi-School Admin (Boss)
-          </Link>
+
+          {authSession ? (
+            PORTAL_SHORTCUTS.filter((item) => item.allowedRoles.includes(authSession.role)).map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                className="hub-action-btn hub-action-secondary"
+              >
+                <span>{item.icon}</span> {item.label}
+              </Link>
+            ))
+          ) : (
+            PORTAL_SHORTCUTS.slice(0, 4).concat(PORTAL_SHORTCUTS.slice(9)).map((item) => (
+              <Link
+                key={item.to}
+                to={`/login?role=${encodeURIComponent(item.loginRole)}&redirect=${encodeURIComponent(item.to)}`}
+                className="hub-action-btn hub-action-secondary"
+                title={`Sign in as ${item.loginRole} to enter ${item.label}`}
+              >
+                <span>🔒</span> {item.label}
+              </Link>
+            ))
+          )}
         </div>
       </div>
     </div>

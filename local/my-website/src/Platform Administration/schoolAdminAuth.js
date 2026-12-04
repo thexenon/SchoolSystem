@@ -210,11 +210,13 @@ export function isSchoolAdminAuthenticated() {
 /**
  * Switch active school context (Used by Multi-School Admin or upon login)
  */
-export function switchActiveSchool(schoolId) {
+export function switchActiveSchool(schoolId, grantAdminAuth = true) {
   const admin = getSchoolAdminBySchoolId(schoolId);
   if (admin) {
     setActiveSchoolAdmin(admin);
-    localStorage.setItem(SCHOOL_AUTH_KEY, "true");
+    if (grantAdminAuth) {
+      localStorage.setItem(SCHOOL_AUTH_KEY, "true");
+    }
     if (typeof window !== "undefined") {
       window.dispatchEvent(new CustomEvent("activeSchoolChanged", { detail: admin }));
     }

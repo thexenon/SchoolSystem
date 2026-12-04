@@ -8,6 +8,7 @@ import {
   isPlatformAdminAuthenticated,
   logoutSchoolAdmin,
 } from "../Platform Administration/schoolAdminAuth";
+import { logoutAllAuth } from "../Auth and user accounts/authSession";
 import { getStudents } from "../Student Management/studentData";
 import { getPayments } from "../School Fees and Finance/financeData";
 import SpinningWordsBackground from "../components/SpinningWordsBackground";
@@ -79,6 +80,7 @@ function SchoolDashboard({ onNavigate, onLogout }) {
 
   const handleSignOut = () => {
     logoutSchoolAdmin();
+    logoutAllAuth();
     if (onLogout) {
       onLogout();
     } else if (onNavigate) {

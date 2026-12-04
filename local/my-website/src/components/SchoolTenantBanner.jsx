@@ -1,12 +1,18 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { useSchoolTenant } from "../context/SchoolTenantContext";
+import {
+  logoutAllAuth,
+  ROLE_LABELS,
+  getHomeRouteForSession,
+} from "../Auth and user accounts/authSession";
 import "./SchoolTenantBanner.css";
 
 export default function SchoolTenantBanner() {
   const navigate = useNavigate();
   const {
     activeAdmin,
+    authSession,
     currentSchoolId,
     currentSchoolName,
     currentSchoolCode,
@@ -14,6 +20,15 @@ export default function SchoolTenantBanner() {
     allSchools,
     switchSchool,
   } = useSchoolTenant();
+
+  const portalHome = getHomeRouteForSession(authSession);
+  const roleLabel = authSession?.role ? ROLE_LABELS[authSession.role] : "Guest";
+  const displayName = authSession?.fullName || activeAdmin?.adminName || "Authorized User";
+
+  const handleSignOut = () => {
+    logoutAllAuth();
+    navigate("/login");
+  };
 
   return (
     <div className="tenant-banner-wrapper">
@@ -31,7 +46,7 @@ export default function SchoolTenantBanner() {
           </span>
         ) : (
           <span className="tenant-scope-status isolated">
-            🔒 Authorized Tenant Scoped ({activeAdmin?.adminName || "School Admin"})
+            🔒 {roleLabel}: {displayName}
           </span>
         )}
       </div>
@@ -58,20 +73,36 @@ export default function SchoolTenantBanner() {
         <button
           type="button"
           className="tenant-nav-btn"
-          onClick={() => navigate("/school-dashboard")}
-          title="Go to School Dashboard"
+          onClick={() => navigate(portalHome)}
+          title="Go to Authorized Portal Home"
         >
-          📊 Dashboard
+          🧭 My Portal
         </button>
 
         <button
           type="button"
           className="tenant-nav-btn"
           onClick={() => navigate("/home")}
-          title="Return to Main Portal"
+          title="Return to School Hub"
         >
-          🏠 Home
+          🏠 Hub
         </button>
+
+        {authSession && (
+          <button
+            type="button"
+            className="tenant-nav-btn"
+            onClick={handleSignOut}
+            title="Sign out of current account"
+            style={{
+              background: "rgba(239, 68, 68, 0.16)",
+              borderColor: "rgba(239, 68, 68, 0.35)",
+              color: "#fca5a5",
+            }}
+          >
+            🚪 Sign Out
+          </button>
+        )}
       </div>
     </div>
   );

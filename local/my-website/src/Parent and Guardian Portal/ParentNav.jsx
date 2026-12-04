@@ -100,8 +100,8 @@ export default function ParentNav({ title, subtitle, badge }) {
           <div className="pn-user-pill">
             <span className="pn-user-avatar">PR</span>
             <div className="pn-user-info">
-              <strong>{parent.fullName}</strong>
-              <small>{parent.relationship}</small>
+              <strong>{parent?.fullName || "Guardian Account"}</strong>
+              <small>{parent?.relationship || "Parent / Guardian"}</small>
             </div>
           </div>
 

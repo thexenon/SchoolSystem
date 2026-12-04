@@ -4,9 +4,8 @@ import {
   getSchoolAdmins,
   switchActiveSchool,
   isPlatformAdminAuthenticated,
-  getActiveSchoolId,
-  getActiveSchoolName,
 } from "../Platform Administration/schoolAdminAuth";
+import { getAuthSession } from "../Auth and user accounts/authSession";
 
 const SchoolTenantContext = createContext(null);
 
@@ -14,19 +13,21 @@ export function SchoolTenantProvider({ children }) {
   const [activeAdmin, setActiveAdmin] = useState(() => getActiveSchoolAdmin());
   const [allSchools, setAllSchools] = useState(() => getSchoolAdmins());
   const [isPlatformBoss, setIsPlatformBoss] = useState(() => isPlatformAdminAuthenticated());
+  const [authSession, setAuthSession] = useState(() => getAuthSession());
 
-  const currentSchoolId = activeAdmin?.schoolId || "SCH-001";
-  const currentSchoolName = activeAdmin?.schoolName || "St. Mary International Academy";
+  const currentSchoolId = authSession?.schoolId || activeAdmin?.schoolId || "SCH-001";
+  const currentSchoolName = authSession?.schoolName || activeAdmin?.schoolName || "St. Mary International Academy";
   const currentSchoolCode = activeAdmin?.schoolCode || "SMIA";
 
   const refreshState = () => {
     setActiveAdmin(getActiveSchoolAdmin());
     setAllSchools(getSchoolAdmins());
     setIsPlatformBoss(isPlatformAdminAuthenticated());
+    setAuthSession(getAuthSession());
   };
 
   useEffect(() => {
-    // Listen for custom event when active school is switched anywhere
+    // Listen for custom event when active school or auth session changes anywhere
     const handleSchoolChanged = (e) => {
       if (e.detail) {
         setActiveAdmin(e.detail);
@@ -36,16 +37,18 @@ export function SchoolTenantProvider({ children }) {
     };
 
     window.addEventListener("activeSchoolChanged", handleSchoolChanged);
+    window.addEventListener("authSessionChanged", refreshState);
     window.addEventListener("storage", refreshState);
 
     return () => {
       window.removeEventListener("activeSchoolChanged", handleSchoolChanged);
+      window.removeEventListener("authSessionChanged", refreshState);
       window.removeEventListener("storage", refreshState);
     };
   }, []);
 
   const handleSwitchSchool = (schoolId) => {
-    const updated = switchActiveSchool(schoolId);
+    const updated = switchActiveSchool(schoolId, isPlatformBoss);
     if (updated) {
       setActiveAdmin(updated);
     }
@@ -54,6 +57,7 @@ export function SchoolTenantProvider({ children }) {
 
   const value = {
     activeAdmin,
+    authSession,
     currentSchoolId,
     currentSchoolName,
     currentSchoolCode,

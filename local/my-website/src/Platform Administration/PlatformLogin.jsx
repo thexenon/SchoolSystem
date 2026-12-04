@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import "./PlatformLogin.css";
+import { setAuthSession } from "../Auth and user accounts/authSession";
+import { getActiveSchoolAdmin } from "./schoolAdminAuth";
 
 const DEFAULT_ADMIN_EMAIL = "admin@platform.schoolhub.net";
 const DEFAULT_ADMIN_PASSWORD = "Platform@2026";
@@ -64,6 +66,7 @@ function PlatformLogin({ onSuccess, onNavigate }) {
       setIsLoading(false);
 
       // Save auth token in storage
+      const activeAdmin = getActiveSchoolAdmin();
       if (rememberSession) {
         localStorage.setItem("platform_admin_auth", "true");
         localStorage.setItem("platform_admin_user", email);
@@ -71,6 +74,17 @@ function PlatformLogin({ onSuccess, onNavigate }) {
         sessionStorage.setItem("platform_admin_auth", "true");
         sessionStorage.setItem("platform_admin_user", email);
       }
+      setAuthSession(
+        {
+          role: "platform_admin",
+          userId: "PLATFORM-BOSS",
+          fullName: "Platform Super Admin",
+          email: email.trim(),
+          schoolId: activeAdmin?.schoolId || "SCH-001",
+          schoolName: activeAdmin?.schoolName || "All Multi-Tenant Schools",
+        },
+        rememberSession
+      );
 
       setAlert({
         type: "success",

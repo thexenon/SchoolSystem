@@ -6,6 +6,11 @@ import SpinningWordsBackground from "../components/SpinningWordsBackground";
 import MotivationQuoteWidget from "../components/MotivationQuoteWidget";
 import DailyQuotePopupModal from "../components/DailyQuotePopupModal";
 import SchoolTenantBanner from "../components/SchoolTenantBanner";
+import { getAuthSession, logoutAllAuth } from "../Auth and user accounts/authSession";
+import {
+  isSchoolAdminAuthenticated,
+  isPlatformAdminAuthenticated,
+} from "../Platform Administration/schoolAdminAuth";
 
 const INITIAL_TEACHERS = [
   {
@@ -89,9 +94,13 @@ function TeacherPortal({ onNavigate, onLogout }) {
   ]);
 
   const [isUnlocked, setIsUnlocked] = useState(() => {
+    const session = getAuthSession();
     return (
       sessionStorage.getItem("teacher_portal_unlocked") === "true" ||
-      localStorage.getItem("teacher_auth") === "true"
+      localStorage.getItem("teacher_auth") === "true" ||
+      session?.role === "teacher" ||
+      isSchoolAdminAuthenticated() ||
+      isPlatformAdminAuthenticated()
     );
   });
   const [passcodeInput, setPasscodeInput] = useState("Teacher@2026"); // Auto-filled for trial sake
@@ -162,9 +171,7 @@ function TeacherPortal({ onNavigate, onLogout }) {
   };
 
   const handleSignOut = () => {
-    sessionStorage.removeItem("teacher_portal_unlocked");
-    localStorage.removeItem("teacher_auth");
-    localStorage.removeItem("active_teacher_user");
+    logoutAllAuth();
     if (onLogout) {
       onLogout();
     } else if (onNavigate) {
@@ -325,18 +332,34 @@ function TeacherPortal({ onNavigate, onLogout }) {
         </div>
 
         <div className="tp-nav-links">
-          <span style={{ fontSize: "12px", color: "#94a3b8" }}>Testing Profile:</span>
-          <select
-            className="tp-switcher-select"
-            value={currentTeacher.id}
-            onChange={(e) => handleSwitchTeacher(e.target.value)}
-          >
-            {INITIAL_TEACHERS.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name} ({t.id})
-              </option>
-            ))}
-          </select>
+          {(() => {
+            const session = getAuthSession();
+            const isAdminViewer =
+              session?.role === "school_admin" || session?.role === "platform_admin";
+            if (!isAdminViewer) {
+              return (
+                <span style={{ fontSize: "12px", color: "#cbd5e1", fontWeight: 600 }}>
+                  👤 {currentTeacher.name} ({currentTeacher.id})
+                </span>
+              );
+            }
+            return (
+              <>
+                <span style={{ fontSize: "12px", color: "#94a3b8" }}>Testing Profile:</span>
+                <select
+                  className="tp-switcher-select"
+                  value={currentTeacher.id}
+                  onChange={(e) => handleSwitchTeacher(e.target.value)}
+                >
+                  {INITIAL_TEACHERS.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.name} ({t.id})
+                    </option>
+                  ))}
+                </select>
+              </>
+            );
+          })()}
 
           <button
             type="button"

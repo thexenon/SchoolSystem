@@ -8,6 +8,7 @@ import {
 } from "./studentPortalData";
 import DailyQuotePopupModal from "../components/DailyQuotePopupModal";
 import SchoolTenantBanner from "../components/SchoolTenantBanner";
+import { getAuthSession, logoutAllAuth } from "../Auth and user accounts/authSession";
 import "./StudentNav.css";
 
 const NAV_ITEMS = [
@@ -63,8 +64,7 @@ export default function StudentNav({ title, subtitle, badge }) {
   };
 
   const handleSignOut = () => {
-    localStorage.removeItem("student_auth");
-    localStorage.removeItem("active_student_user");
+    logoutAllAuth();
     navigate("/login");
   };
 
@@ -96,26 +96,43 @@ export default function StudentNav({ title, subtitle, badge }) {
         </div>
 
         <div className="sn-top-actions">
-          {/* Active Student Selector Dropdown (Strictly scoped to active school) */}
-          <div className="sn-student-switcher">
-            <span className="sn-switcher-label">Active Student:</span>
-            <select
-              className="sn-select-input"
-              value={student?.id || ""}
-              onChange={handleStudentSwitch}
-              title="Switch Active Student Account"
-            >
-              {schoolStudents.length === 0 ? (
-                <option value="">No students registered</option>
-              ) : (
-                schoolStudents.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.fullName} ({s.grade})
-                  </option>
-                ))
-              )}
-            </select>
-          </div>
+          {/* Active Student Switcher: only admins can preview multiple students */}
+          {(() => {
+            const session = getAuthSession();
+            const isAdminViewer =
+              session?.role === "school_admin" || session?.role === "platform_admin";
+            if (!isAdminViewer) {
+              return (
+                <div className="sn-student-switcher" title="Signed-in student account (scoped)">
+                  <span className="sn-switcher-label">Student ID:</span>
+                  <span style={{ fontWeight: 700, fontSize: "13px", color: "#e2e8f0" }}>
+                    {student?.fullName || "Student"} ({student?.id || "Scoped"})
+                  </span>
+                </div>
+              );
+            }
+            return (
+              <div className="sn-student-switcher">
+                <span className="sn-switcher-label">Active Student:</span>
+                <select
+                  className="sn-select-input"
+                  value={student?.id || ""}
+                  onChange={handleStudentSwitch}
+                  title="Switch Active Student Account"
+                >
+                  {schoolStudents.length === 0 ? (
+                    <option value="">No students registered</option>
+                  ) : (
+                    schoolStudents.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.fullName} ({s.grade})
+                      </option>
+                    ))
+                  )}
+                </select>
+              </div>
+            );
+          })()}
 
           <button
             type="button"
