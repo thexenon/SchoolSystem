@@ -444,9 +444,9 @@ export function getStoredAnnouncements(schoolId) {
   try {
     const raw = localStorage.getItem(`${STORAGE_KEYS.ANNOUNCEMENTS}_${targetId}`);
     if (raw) return JSON.parse(raw);
-    return INITIAL_ANNOUNCEMENTS.filter((a) => !a.schoolId || a.schoolId === targetId);
+    return INITIAL_ANNOUNCEMENTS.filter((a) => (a.schoolId || "SCH-001") === targetId);
   } catch (e) {
-    return INITIAL_ANNOUNCEMENTS.filter((a) => !a.schoolId || a.schoolId === targetId);
+    return INITIAL_ANNOUNCEMENTS.filter((a) => (a.schoolId || "SCH-001") === targetId);
   }
 }
 
@@ -465,9 +465,9 @@ export function getStoredMessages(schoolId) {
   try {
     const raw = localStorage.getItem(`${STORAGE_KEYS.MESSAGES}_${targetId}`);
     if (raw) return JSON.parse(raw);
-    return INITIAL_MESSAGES.filter((m) => !m.schoolId || m.schoolId === targetId);
+    return INITIAL_MESSAGES.filter((m) => (m.schoolId || "SCH-001") === targetId);
   } catch (e) {
-    return INITIAL_MESSAGES.filter((m) => !m.schoolId || m.schoolId === targetId);
+    return INITIAL_MESSAGES.filter((m) => (m.schoolId || "SCH-001") === targetId);
   }
 }
 
@@ -486,9 +486,9 @@ export function getStoredNotifications(schoolId) {
   try {
     const raw = localStorage.getItem(`${STORAGE_KEYS.NOTIFICATIONS}_${targetId}`);
     if (raw) return JSON.parse(raw);
-    return INITIAL_NOTIFICATIONS.filter((n) => !n.schoolId || n.schoolId === targetId);
+    return INITIAL_NOTIFICATIONS.filter((n) => (n.schoolId || "SCH-001") === targetId);
   } catch (e) {
-    return INITIAL_NOTIFICATIONS.filter((n) => !n.schoolId || n.schoolId === targetId);
+    return INITIAL_NOTIFICATIONS.filter((n) => (n.schoolId || "SCH-001") === targetId);
   }
 }
 
@@ -507,9 +507,9 @@ export function getStoredEmailLogs(schoolId) {
   try {
     const raw = localStorage.getItem(`${STORAGE_KEYS.EMAIL_LOGS}_${targetId}`);
     if (raw) return JSON.parse(raw);
-    return INITIAL_EMAIL_LOGS.filter((e) => !e.schoolId || e.schoolId === targetId);
+    return INITIAL_EMAIL_LOGS.filter((e) => (e.schoolId || "SCH-001") === targetId);
   } catch (e) {
-    return INITIAL_EMAIL_LOGS.filter((e) => !e.schoolId || e.schoolId === targetId);
+    return INITIAL_EMAIL_LOGS.filter((e) => (e.schoolId || "SCH-001") === targetId);
   }
 }
 
@@ -528,9 +528,9 @@ export function getStoredSmsLogs(schoolId) {
   try {
     const raw = localStorage.getItem(`${STORAGE_KEYS.SMS_LOGS}_${targetId}`);
     if (raw) return JSON.parse(raw);
-    return INITIAL_SMS_LOGS.filter((s) => !s.schoolId || s.schoolId === targetId);
+    return INITIAL_SMS_LOGS.filter((s) => (s.schoolId || "SCH-001") === targetId);
   } catch (e) {
-    return INITIAL_SMS_LOGS.filter((s) => !s.schoolId || s.schoolId === targetId);
+    return INITIAL_SMS_LOGS.filter((s) => (s.schoolId || "SCH-001") === targetId);
   }
 }
 
@@ -549,9 +549,9 @@ export function getStoredTemplates(schoolId) {
   try {
     const raw = localStorage.getItem(`${STORAGE_KEYS.TEMPLATES}_${targetId}`);
     if (raw) return JSON.parse(raw);
-    return INITIAL_TEMPLATES.filter((t) => !t.schoolId || t.schoolId === targetId);
+    return INITIAL_TEMPLATES.filter((t) => (t.schoolId || "SCH-001") === targetId);
   } catch (e) {
-    return INITIAL_TEMPLATES.filter((t) => !t.schoolId || t.schoolId === targetId);
+    return INITIAL_TEMPLATES.filter((t) => (t.schoolId || "SCH-001") === targetId);
   }
 }
 
@@ -570,9 +570,9 @@ export function getStoredCommHistory(schoolId) {
   try {
     const raw = localStorage.getItem(`${STORAGE_KEYS.COMM_HISTORY}_${targetId}`);
     if (raw) return JSON.parse(raw);
-    return INITIAL_COMMUNICATION_HISTORY.filter((c) => !c.schoolId || c.schoolId === targetId);
+    return INITIAL_COMMUNICATION_HISTORY.filter((c) => (c.schoolId || "SCH-001") === targetId);
   } catch (e) {
-    return INITIAL_COMMUNICATION_HISTORY.filter((c) => !c.schoolId || c.schoolId === targetId);
+    return INITIAL_COMMUNICATION_HISTORY.filter((c) => (c.schoolId || "SCH-001") === targetId);
   }
 }
 

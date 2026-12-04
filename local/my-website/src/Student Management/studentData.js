@@ -462,9 +462,16 @@ export function getStudents(schoolId) {
   return schoolStudents;
 }
 
-export function saveStudents(students) {
+export function saveStudents(students, targetSchoolId) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
+    let listToPersist = students;
+    if (targetSchoolId !== "ALL") {
+      const currentSchool = targetSchoolId || getActiveSchoolAdmin()?.schoolId || "SCH-001";
+      const otherSchools = getAllStudentsRaw().filter((s) => (s.schoolId || "SCH-001") !== currentSchool);
+      const taggedCurrent = students.map((s) => ({ ...s, schoolId: s.schoolId || currentSchool }));
+      listToPersist = [...taggedCurrent, ...otherSchools];
+    }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(listToPersist));
     window.dispatchEvent(new CustomEvent("studentsDataChanged", { detail: students }));
   } catch (e) {
     console.error("Failed to save student records:", e);
@@ -477,11 +484,15 @@ export function saveStudent(student) {
   const updatedRecord = { ...student, schoolId };
   const idx = all.findIndex((s) => s.id === updatedRecord.id);
   const updatedList = idx >= 0 ? all.map((s, i) => (i === idx ? updatedRecord : s)) : [updatedRecord, ...all];
-  saveStudents(updatedList);
+  saveStudents(updatedList, "ALL");
   return updatedRecord;
 }
 
-export function getStudentById(id) {
+export function getStudentById(id, schoolId) {
   const all = getAllStudentsRaw();
-  return all.find((s) => s.id === id) || null;
+  if (schoolId === "ALL") {
+    return all.find((s) => s.id === id) || null;
+  }
+  const currentSchool = schoolId || getActiveSchoolAdmin()?.schoolId || "SCH-001";
+  return all.find((s) => s.id === id && (s.schoolId || "SCH-001") === currentSchool) || null;
 }

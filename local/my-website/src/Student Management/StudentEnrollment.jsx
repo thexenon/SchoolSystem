@@ -5,6 +5,7 @@ import "./StudentEnrollment.css";
 import "../School Administration/SchoolDashboard.css";
 import { getStudents, saveStudents } from "./studentData";
 import { getActiveSchoolAdmin } from "../Platform Administration/schoolAdminAuth";
+import SchoolTenantBanner from "../components/SchoolTenantBanner";
 
 const PROGRAMMES = [
   { id: "PROG-IB", name: "IB Diploma Programme", code: "IB-DP", targetGrade: "Grade 11 & 12", capacity: 60, enrolled: 52, icon: "🌍" },
@@ -57,6 +58,7 @@ function StudentEnrollment({ onNavigate }) {
 
   return (
     <div className="stm-page-wrapper">
+      <SchoolTenantBanner />
       {/* Student Nav */}
       <nav className="student-nav-bar">
         <div className="student-brand">

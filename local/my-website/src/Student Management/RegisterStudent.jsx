@@ -5,6 +5,7 @@ import "./RegisterStudent.css";
 import "../School Administration/SchoolDashboard.css";
 import { getStudents, saveStudents } from "./studentData";
 import { getActiveSchoolAdmin } from "../Platform Administration/schoolAdminAuth";
+import SchoolTenantBanner from "../components/SchoolTenantBanner";
 
 function RegisterStudent({ onNavigate }) {
   const activeAdmin = getActiveSchoolAdmin();
@@ -52,6 +53,7 @@ function RegisterStudent({ onNavigate }) {
 
     const newStudent = {
       id: newId,
+      schoolId: activeAdmin?.schoolId || "SCH-001",
       firstName: form.firstName,
       lastName: form.lastName,
       fullName: `${form.firstName} ${form.lastName}`,
@@ -95,6 +97,7 @@ function RegisterStudent({ onNavigate }) {
 
   return (
     <div className="stm-page-wrapper">
+      <SchoolTenantBanner />
       {/* Student Management Nav */}
       <nav className="student-nav-bar">
         <div className="student-brand">

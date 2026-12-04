@@ -5,6 +5,7 @@ import "./StudentProfile.css";
 import "../School Administration/SchoolDashboard.css";
 import { getStudents, getStudentById } from "./studentData";
 import { getActiveSchoolAdmin } from "../Platform Administration/schoolAdminAuth";
+import SchoolTenantBanner from "../components/SchoolTenantBanner";
 
 const SAMPLE_RESULTS = [
   { subject: "Advanced Mathematics", code: "MTH-301", score: 96, grade: "A+", gpa: "4.00", remark: "Outstanding" },
@@ -23,9 +24,10 @@ const SAMPLE_FEES = [
 function StudentProfile({ onNavigate }) {
   const activeAdmin = getActiveSchoolAdmin();
   const schoolName = activeAdmin?.schoolName || "St. Mary International Academy";
+  const schoolStudents = getStudents();
 
-  const selectedId = localStorage.getItem("selected_student_id") || "STU-2026-001";
-  const student = getStudentById(selectedId);
+  const selectedId = localStorage.getItem("selected_student_id") || schoolStudents[0]?.id || "";
+  const student = getStudentById(selectedId) || schoolStudents[0] || null;
 
   const [activeTab, setActiveTab] = useState("overview");
   const [toastMessage, setToastMessage] = useState(null);
@@ -42,8 +44,24 @@ function StudentProfile({ onNavigate }) {
     if (onNavigate) onNavigate(screen);
   };
 
+  if (!student) {
+    return (
+      <div className="stm-page-wrapper">
+        <SchoolTenantBanner />
+        <div className="sch-card" style={{ marginTop: "24px", textAlign: "center", padding: "40px" }}>
+          <h2 style={{ color: "#fff" }}>No Students Registered for {schoolName}</h2>
+          <p style={{ color: "#94a3b8" }}>Register a student in this school to view their 360° profile.</p>
+          <button type="button" className="school-nav-btn" onClick={() => navigateTo("register-student")}>
+            ➕ Register Student
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="stm-page-wrapper">
+      <SchoolTenantBanner />
       {/* Student Management Nav */}
       <nav className="student-nav-bar">
         <div className="student-brand">

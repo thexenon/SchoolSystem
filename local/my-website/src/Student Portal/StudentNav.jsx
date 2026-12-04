@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
-  PORTAL_STUDENTS,
+  getPortalStudents,
   getActiveStudent,
   saveActiveStudent,
   getStoredNotifications,
@@ -26,9 +26,10 @@ const NAV_ITEMS = [
 export default function StudentNav({ title, subtitle, badge }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const [student, setStudent] = useState(getActiveStudent());
+  const [schoolStudents, setSchoolStudents] = useState(() => getPortalStudents());
+  const [student, setStudent] = useState(() => getActiveStudent());
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
-  const [notifications] = useState(getStoredNotifications());
+  const [notifications, setNotifications] = useState(() => getStoredNotifications());
   const unreadCount = notifications.filter((n) => !n.read).length;
 
   useEffect(() => {
@@ -39,13 +40,22 @@ export default function StudentNav({ title, subtitle, badge }) {
         setStudent(getActiveStudent());
       }
     };
+    const handleSchoolChanged = () => {
+      setSchoolStudents(getPortalStudents());
+      setStudent(getActiveStudent());
+      setNotifications(getStoredNotifications());
+    };
     window.addEventListener("studentUserChanged", handleUserChanged);
-    return () => window.removeEventListener("studentUserChanged", handleUserChanged);
+    window.addEventListener("activeSchoolChanged", handleSchoolChanged);
+    return () => {
+      window.removeEventListener("studentUserChanged", handleUserChanged);
+      window.removeEventListener("activeSchoolChanged", handleSchoolChanged);
+    };
   }, []);
 
   const handleStudentSwitch = (e) => {
     const chosenId = e.target.value;
-    const found = PORTAL_STUDENTS.find((s) => s.id === chosenId);
+    const found = schoolStudents.find((s) => s.id === chosenId);
     if (found) {
       setStudent(found);
       saveActiveStudent(found);
@@ -72,34 +82,38 @@ export default function StudentNav({ title, subtitle, badge }) {
       <header className="sn-top-bar">
         <div className="sn-brand-box">
           <div className="sn-brand-avatar">
-            {student.firstName[0]}
-            {student.lastName[0]}
+            {student?.firstName?.[0] || "S"}
+            {student?.lastName?.[0] || "T"}
           </div>
           <div className="sn-brand-info">
             <div className="sn-brand-title">
               Student Workstation Portal <span className="sn-badge-pill">{badge || "Module 12"}</span>
             </div>
             <div className="sn-brand-sub">
-              {title || `Welcome, ${student.fullName}`} • {student.grade} - {student.section}
+              {title || `Welcome, ${student?.fullName || "Student"}`} • {student?.grade || "School"} - {student?.section || "Cohort"}
             </div>
           </div>
         </div>
 
         <div className="sn-top-actions">
-          {/* Active Student Selector Dropdown */}
+          {/* Active Student Selector Dropdown (Strictly scoped to active school) */}
           <div className="sn-student-switcher">
             <span className="sn-switcher-label">Active Student:</span>
             <select
               className="sn-select-input"
-              value={student.id}
+              value={student?.id || ""}
               onChange={handleStudentSwitch}
               title="Switch Active Student Account"
             >
-              {PORTAL_STUDENTS.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.fullName} ({s.grade})
-                </option>
-              ))}
+              {schoolStudents.length === 0 ? (
+                <option value="">No students registered</option>
+              ) : (
+                schoolStudents.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.fullName} ({s.grade})
+                  </option>
+                ))
+              )}
             </select>
           </div>
 

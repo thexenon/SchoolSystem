@@ -1,18 +1,29 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import AcademicNav from "./AcademicNav";
 import "./SubjectManagement.css";
-import { SUBJECTS_LIST, DEPARTMENTS_LIST } from "./academicData";
+import { getSubjects, getDepartments } from "./academicData";
 import SpinningWordsBackground from "../components/SpinningWordsBackground";
 import MotivationQuoteWidget from "../components/MotivationQuoteWidget";
 
 export default function SubjectManagement({ onNavigate }) {
-  const [subjects, setSubjects] = useState(SUBJECTS_LIST);
+  const [subjects, setSubjects] = useState(() => getSubjects());
+  const [departmentsList, setDepartmentsList] = useState(() => getDepartments());
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("ALL");
   const [deptFilter, setDeptFilter] = useState("ALL");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingSubject, setEditingSubject] = useState(null);
   const [toastMessage, setToastMessage] = useState(null);
+
+  useEffect(() => {
+    const handleSchoolChanged = () => {
+      setSubjects(getSubjects());
+      setDepartmentsList(getDepartments());
+      setDeptFilter("ALL");
+    };
+    window.addEventListener("activeSchoolChanged", handleSchoolChanged);
+    return () => window.removeEventListener("activeSchoolChanged", handleSchoolChanged);
+  }, []);
 
   // Form State
   const [formData, setFormData] = useState({
@@ -70,7 +81,7 @@ export default function SubjectManagement({ onNavigate }) {
       return;
     }
 
-    const matchedDept = DEPARTMENTS_LIST.find((d) => d.id === formData.departmentId);
+    const matchedDept = departmentsList.find((d) => d.id === formData.departmentId);
     const departmentName = matchedDept ? matchedDept.name : "Department of Sciences & Mathematics";
     const levelsArr = formData.levels.split(",").map((l) => l.trim()).filter(Boolean);
 
@@ -230,7 +241,7 @@ export default function SubjectManagement({ onNavigate }) {
             onChange={(e) => setDeptFilter(e.target.value)}
           >
             <option value="ALL">All Departments</option>
-            {DEPARTMENTS_LIST.map((d) => (
+            {departmentsList.map((d) => (
               <option key={d.id} value={d.id}>
                 {d.name}
               </option>
@@ -406,7 +417,7 @@ export default function SubjectManagement({ onNavigate }) {
                     setFormData({ ...formData, departmentId: e.target.value })
                   }
                 >
-                  {DEPARTMENTS_LIST.map((d) => (
+                  {departmentsList.map((d) => (
                     <option key={d.id} value={d.id}>
                       {d.name}
                     </option>

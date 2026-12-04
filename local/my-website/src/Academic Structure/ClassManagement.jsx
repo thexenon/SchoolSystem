@@ -1,17 +1,28 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import AcademicNav from "./AcademicNav";
 import "./ClassManagement.css";
-import { CLASSES_LIST, EDUCATION_LEVELS } from "./academicData";
+import { getClasses, getEducationLevels } from "./academicData";
 import SpinningWordsBackground from "../components/SpinningWordsBackground";
 import MotivationQuoteWidget from "../components/MotivationQuoteWidget";
 
 export default function ClassManagement({ onNavigate }) {
-  const [classes, setClasses] = useState(CLASSES_LIST);
+  const [classes, setClasses] = useState(() => getClasses());
+  const [educationLevels, setEducationLevels] = useState(() => getEducationLevels());
   const [selectedLevel, setSelectedLevel] = useState("ALL");
   const [searchQuery, setSearchQuery] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingClass, setEditingClass] = useState(null);
   const [toastMessage, setToastMessage] = useState(null);
+
+  useEffect(() => {
+    const handleSchoolChanged = () => {
+      setClasses(getClasses());
+      setEducationLevels(getEducationLevels());
+      setSelectedLevel("ALL");
+    };
+    window.addEventListener("activeSchoolChanged", handleSchoolChanged);
+    return () => window.removeEventListener("activeSchoolChanged", handleSchoolChanged);
+  }, []);
 
   // Form State
   const [formData, setFormData] = useState({
@@ -63,7 +74,7 @@ export default function ClassManagement({ onNavigate }) {
       return;
     }
 
-    const matchedLevel = EDUCATION_LEVELS.find((l) => l.id === formData.levelId);
+    const matchedLevel = educationLevels.find((l) => l.id === formData.levelId);
     const levelName = matchedLevel ? matchedLevel.name : "Senior High School";
 
     if (editingClass) {
@@ -212,7 +223,7 @@ export default function ClassManagement({ onNavigate }) {
             onChange={(e) => setSelectedLevel(e.target.value)}
           >
             <option value="ALL">All Education Levels</option>
-            {EDUCATION_LEVELS.map((lvl) => (
+            {educationLevels.map((lvl) => (
               <option key={lvl.id} value={lvl.id}>
                 {lvl.code} - {lvl.name}
               </option>
@@ -364,7 +375,7 @@ export default function ClassManagement({ onNavigate }) {
                       setFormData({ ...formData, levelId: e.target.value })
                     }
                   >
-                    {EDUCATION_LEVELS.map((lvl) => (
+                    {educationLevels.map((lvl) => (
                       <option key={lvl.id} value={lvl.id}>
                         {lvl.name} ({lvl.code})
                       </option>

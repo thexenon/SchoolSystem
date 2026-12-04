@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import "./SchoolDashboard.css";
 import "./SchoolProfile.css";
 import { getActiveSchoolAdmin } from "../Platform Administration/schoolAdminAuth";
+import SchoolTenantBanner from "../components/SchoolTenantBanner";
 
 function SchoolProfile({ onNavigate }) {
   const activeAdmin = getActiveSchoolAdmin();
@@ -48,6 +49,7 @@ function SchoolProfile({ onNavigate }) {
 
   return (
     <div className="sch-page-wrapper">
+      <SchoolTenantBanner />
       {/* Navigation */}
       <nav className="school-nav-bar">
         <div className="school-brand">

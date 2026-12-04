@@ -27,7 +27,7 @@ async function runTenantIsolationTests() {
     }
 
     // 2. Applicants Isolation
-    const applicantsRes = await pool.query("SELECT id, student_name, school_id FROM applicants WHERE school_id = $1", [s.id]);
+    const applicantsRes = await pool.query("SELECT id, full_name, school_id FROM admissions_applicants WHERE school_id = $1", [s.id]);
     const foreignApplicants = applicantsRes.rows.filter(r => r.school_id !== s.id);
     if (foreignApplicants.length > 0) {
       console.error(`  ❌ FAILED: Applicant leak detected in ${s.id}!`, foreignApplicants);
@@ -37,7 +37,7 @@ async function runTenantIsolationTests() {
     }
 
     // 3. Invoices Isolation
-    const invoicesRes = await pool.query("SELECT id, invoice_number, total_amount, school_id FROM fee_invoices WHERE school_id = $1", [s.id]);
+    const invoicesRes = await pool.query("SELECT id, title, amount, school_id FROM fee_invoices WHERE school_id = $1", [s.id]);
     const foreignInvoices = invoicesRes.rows.filter(r => r.school_id !== s.id);
     if (foreignInvoices.length > 0) {
       console.error(`  ❌ FAILED: Invoice leak detected in ${s.id}!`, foreignInvoices);

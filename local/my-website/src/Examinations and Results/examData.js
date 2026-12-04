@@ -198,6 +198,56 @@ export const INITIAL_ASSESSMENTS = [
     totalExpected: 30,
     isPublished: false,
   },
+  // Oakridge International (SCH-002)
+  {
+    id: "ASM-OAK-001",
+    schoolId: "SCH-002",
+    title: "IB Higher Level Physics Mid-Term Assessment",
+    code: "IB-PHY-MID",
+    type: "Examination",
+    subject: "IB Higher Level Physics",
+    subjectCode: "IB-PHY-HL",
+    classCohort: "Form 3 Science Alpha",
+    gradeLevel: "IB Year 2 (Form 3)",
+    academicYear: "2026 / 2027",
+    term: "Term 1",
+    totalMarks: 100,
+    weightagePct: 35,
+    passMark: 50,
+    scheduledDate: "2026-11-22",
+    durationMinutes: 150,
+    venue: "Oakridge STEM Hall 1",
+    chiefExaminer: "Mr. Mensah",
+    status: "Approved",
+    submissionsCount: 28,
+    totalExpected: 28,
+    isPublished: true,
+  },
+  // Greenwood High (SCH-003)
+  {
+    id: "ASM-GW-001",
+    schoolId: "SCH-003",
+    title: "Integrated Mathematics 9 Term Assessment",
+    code: "GW-MTH-T1",
+    type: "Examination",
+    subject: "Integrated Mathematics 9",
+    subjectCode: "GW-MTH-09",
+    classCohort: "Grade 9 Alpha",
+    gradeLevel: "Junior High (Grade 9)",
+    academicYear: "2026 / 2027",
+    term: "Term 1",
+    totalMarks: 100,
+    weightagePct: 30,
+    passMark: 50,
+    scheduledDate: "2026-11-25",
+    durationMinutes: 120,
+    venue: "Greenwood Main Hall",
+    chiefExaminer: "Miss Owusu",
+    status: "Approved",
+    submissionsCount: 31,
+    totalExpected: 31,
+    isPublished: true,
+  },
 ];
 
 export const INITIAL_EXAM_SCHEDULE = [
@@ -272,6 +322,46 @@ export const INITIAL_EXAM_SCHEDULE = [
     invigilator: "Dame Eleanor Vance",
     reliefInvigilator: "Harrison Sterling",
     status: "Scheduled",
+  },
+  // Oakridge International (SCH-002)
+  {
+    id: "EXSCH-OAK-01",
+    schoolId: "SCH-002",
+    examTitle: "IB Higher Level Physics Paper 1 & 2",
+    assessmentId: "ASM-OAK-001",
+    subject: "IB Higher Level Physics",
+    code: "IB-PHY-HL",
+    class: "Form 3 Science Alpha",
+    date: "2026-11-22",
+    session: "Morning Session",
+    startTime: "09:00 AM",
+    endTime: "11:30 AM",
+    duration: "2h 30m",
+    hall: "Oakridge STEM Hall 1",
+    seatCount: 28,
+    invigilator: "Mr. Mensah",
+    reliefInvigilator: "Mrs. Appiah",
+    status: "Confirmed",
+  },
+  // Greenwood High (SCH-003)
+  {
+    id: "EXSCH-GW-01",
+    schoolId: "SCH-003",
+    examTitle: "Integrated Mathematics 9 Term Assessment",
+    assessmentId: "ASM-GW-001",
+    subject: "Integrated Mathematics 9",
+    code: "GW-MTH-09",
+    class: "Grade 9 Alpha",
+    date: "2026-11-25",
+    session: "Morning Session",
+    startTime: "08:30 AM",
+    endTime: "10:30 AM",
+    duration: "2h 00m",
+    hall: "Greenwood Main Hall",
+    seatCount: 35,
+    invigilator: "Miss Owusu",
+    reliefInvigilator: "Mr. Asante",
+    status: "Confirmed",
   },
 ];
 
@@ -498,6 +588,77 @@ export const INITIAL_STUDENT_MARKS = [
     reviewedAt: "2026-11-10",
     isPublished: true,
   },
+  // Oakridge International (SCH-002)
+  {
+    id: "MRK-OAK-001",
+    schoolId: "SCH-002",
+    studentId: "STU-OAK-001",
+    studentName: "Kofi Annan Jr.",
+    rollNumber: "OAK-3A-01",
+    classCohort: "Form 3 Science Alpha",
+    subject: "IB Higher Level Physics",
+    subjectCode: "IB-PHY-HL",
+    teacherName: "Mr. Mensah",
+    classScore: 27.0,
+    midTermScore: 18.0,
+    examScore: 44.0,
+    totalScore: 89.0,
+    grade: "A1",
+    gpaPoint: 4.0,
+    positionInSubject: 1,
+    remark: "Excellent theoretical grasp of quantum optics and wave mechanics.",
+    reviewStatus: "Approved",
+    reviewedBy: "Dr. Kwesi Appiah",
+    reviewedAt: "2026-11-12",
+    isPublished: true,
+  },
+  {
+    id: "MRK-OAK-002",
+    schoolId: "SCH-002",
+    studentId: "STU-OAK-002",
+    studentName: "Abena Mansa",
+    rollNumber: "OAK-2B-05",
+    classCohort: "Form 2 Business & Commerce",
+    subject: "International Business Management",
+    subjectCode: "IB-BUS-SL",
+    teacherName: "Mrs. Appiah",
+    classScore: 25.0,
+    midTermScore: 17.0,
+    examScore: 41.0,
+    totalScore: 83.0,
+    grade: "A1",
+    gpaPoint: 4.0,
+    positionInSubject: 2,
+    remark: "Very articulate case study analysis.",
+    reviewStatus: "Approved",
+    reviewedBy: "Dr. Kwesi Appiah",
+    reviewedAt: "2026-11-12",
+    isPublished: true,
+  },
+  // Greenwood High (SCH-003)
+  {
+    id: "MRK-GW-001",
+    schoolId: "SCH-003",
+    studentId: "STU-GW-001",
+    studentName: "Esi Badu",
+    rollNumber: "GW-9A-03",
+    classCohort: "Grade 9 Alpha",
+    subject: "Integrated Mathematics 9",
+    subjectCode: "GW-MTH-09",
+    teacherName: "Miss Owusu",
+    classScore: 26.0,
+    midTermScore: 16.0,
+    examScore: 40.0,
+    totalScore: 82.0,
+    grade: "A1",
+    gpaPoint: 4.0,
+    positionInSubject: 1,
+    remark: "Consistently high numerical accuracy.",
+    reviewStatus: "Approved",
+    reviewedBy: "Mrs. Grace Mensah",
+    reviewedAt: "2026-11-12",
+    isPublished: true,
+  },
 ];
 
 export const INITIAL_RESULTS_CORRECTIONS = [
@@ -558,6 +719,26 @@ export const INITIAL_RESULTS_CORRECTIONS = [
     feeAmount: "GH₵150.00",
     auditLog: "Official remarking fee of GH₵150.00 cleared via MTN MoMo. Script re-graded.",
   },
+  {
+    id: "CORR-OAK-001",
+    schoolId: "SCH-002",
+    studentId: "STU-OAK-001",
+    studentName: "Kofi Annan Jr.",
+    classCohort: "Form 3 Science Alpha",
+    subject: "IB Higher Level Physics",
+    assessmentId: "ASM-OAK-001",
+    previousScore: 84.0,
+    correctedScore: 88.0,
+    previousGrade: "A1",
+    correctedGrade: "A1",
+    reason: "Lab internal assessment data calibration verified.",
+    requestedBy: "Mr. Mensah (Physics Faculty)",
+    requestedAt: "2026-11-12 10:15",
+    authorizedBy: "Dr. Kwesi Appiah (Headmaster)",
+    status: "Approved",
+    feeAmount: "GH₵0.00",
+    auditLog: "Verified against lab logbook.",
+  },
 ];
 
 // Helper functions for persistent state and CRUD operations - Scoped by active school tenant
@@ -572,9 +753,9 @@ export function getAssessments(schoolId) {
   try {
     const data = localStorage.getItem(`${EXAM_STORAGE_KEY}_${targetId}`);
     if (data) return JSON.parse(data);
-    return INITIAL_ASSESSMENTS.filter((a) => !a.schoolId || a.schoolId === targetId);
+    return INITIAL_ASSESSMENTS.filter((a) => (a.schoolId || "SCH-001") === targetId);
   } catch {
-    return INITIAL_ASSESSMENTS.filter((a) => !a.schoolId || a.schoolId === targetId);
+    return INITIAL_ASSESSMENTS.filter((a) => (a.schoolId || "SCH-001") === targetId);
   }
 }
 
@@ -588,9 +769,9 @@ export function getMarks(schoolId) {
   try {
     const data = localStorage.getItem(`${MARKS_STORAGE_KEY}_${targetId}`);
     if (data) return JSON.parse(data);
-    return INITIAL_STUDENT_MARKS.filter((m) => !m.schoolId || m.schoolId === targetId);
+    return INITIAL_STUDENT_MARKS.filter((m) => (m.schoolId || "SCH-001") === targetId);
   } catch {
-    return INITIAL_STUDENT_MARKS.filter((m) => !m.schoolId || m.schoolId === targetId);
+    return INITIAL_STUDENT_MARKS.filter((m) => (m.schoolId || "SCH-001") === targetId);
   }
 }
 
@@ -604,9 +785,9 @@ export function getExamSchedules(schoolId) {
   try {
     const data = localStorage.getItem(`${SCHEDULE_STORAGE_KEY}_${targetId}`);
     if (data) return JSON.parse(data);
-    return INITIAL_EXAM_SCHEDULE.filter((s) => !s.schoolId || s.schoolId === targetId);
+    return INITIAL_EXAM_SCHEDULE.filter((s) => (s.schoolId || "SCH-001") === targetId);
   } catch {
-    return INITIAL_EXAM_SCHEDULE.filter((s) => !s.schoolId || s.schoolId === targetId);
+    return INITIAL_EXAM_SCHEDULE.filter((s) => (s.schoolId || "SCH-001") === targetId);
   }
 }
 
@@ -620,9 +801,9 @@ export function getCorrections(schoolId) {
   try {
     const data = localStorage.getItem(`${CORRECTIONS_STORAGE_KEY}_${targetId}`);
     if (data) return JSON.parse(data);
-    return INITIAL_RESULTS_CORRECTIONS.filter((c) => !c.schoolId || c.schoolId === targetId);
+    return INITIAL_RESULTS_CORRECTIONS.filter((c) => (c.schoolId || "SCH-001") === targetId);
   } catch {
-    return INITIAL_RESULTS_CORRECTIONS.filter((c) => !c.schoolId || c.schoolId === targetId);
+    return INITIAL_RESULTS_CORRECTIONS.filter((c) => (c.schoolId || "SCH-001") === targetId);
   }
 }
 

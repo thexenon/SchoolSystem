@@ -1,18 +1,31 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import AcademicNav from "./AcademicNav";
 import "./ClassAllocation.css";
-import { INITIAL_ALLOCATIONS, STREAMS_LIST, CLASSES_LIST } from "./academicData";
+import { getClassAllocations, getStreams, getClasses } from "./academicData";
 import SpinningWordsBackground from "../components/SpinningWordsBackground";
 import MotivationQuoteWidget from "../components/MotivationQuoteWidget";
 
 export default function ClassAllocation({ onNavigate }) {
-  const [allocations, setAllocations] = useState(INITIAL_ALLOCATIONS);
+  const [allocations, setAllocations] = useState(() => getClassAllocations());
+  const [streamsList, setStreamsList] = useState(() => getStreams());
+  const [classesList, setClassesList] = useState(() => getClasses());
   const [searchQuery, setSearchQuery] = useState("");
   const [filterStatus, setFilterStatus] = useState("ALL");
   const [filterClass, setFilterClass] = useState("ALL");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [toastMessage, setToastMessage] = useState(null);
+
+  useEffect(() => {
+    const handleSchoolChanged = () => {
+      setAllocations(getClassAllocations());
+      setStreamsList(getStreams());
+      setClassesList(getClasses());
+      setFilterClass("ALL");
+    };
+    window.addEventListener("activeSchoolChanged", handleSchoolChanged);
+    return () => window.removeEventListener("activeSchoolChanged", handleSchoolChanged);
+  }, []);
 
   // Form State
   const [formData, setFormData] = useState({
@@ -68,7 +81,7 @@ export default function ClassAllocation({ onNavigate }) {
       prev.map((item, idx) => {
         if (item.status === "Pending Allocation") {
           unallocatedCount++;
-          const stream = STREAMS_LIST[idx % STREAMS_LIST.length];
+          const stream = streamsList[idx % streamsList.length];
           return {
             ...item,
             assignedClass: stream.className.split(" ")[0] + " " + stream.className.split(" ")[1],
@@ -345,7 +358,7 @@ export default function ClassAllocation({ onNavigate }) {
                     setFormData({ ...formData, assignedStream: e.target.value })
                   }
                 >
-                  {STREAMS_LIST.map((str) => (
+                  {streamsList.map((str) => (
                     <option key={str.id} value={str.name}>
                       {str.name} ({str.enrolledCount}/{str.capacity} filled)
                     </option>

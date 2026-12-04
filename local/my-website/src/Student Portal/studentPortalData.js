@@ -88,6 +88,66 @@ export const PORTAL_STUDENTS = [
       { name: "Dr. Mikhail Rostov", relation: "Father", phone: "+233 24 411 9001", email: "m.rostov@hospital.org", isPrimary: true },
     ],
   },
+  // Oakridge International (SCH-002)
+  {
+    id: "STU-OAK-001",
+    schoolId: "SCH-002",
+    fullName: "Kofi Annan Jr.",
+    firstName: "Kofi",
+    lastName: "Annan Jr.",
+    gender: "Male",
+    dob: "2008-11-03",
+    grade: "Form 3",
+    section: "Form 3 Science Alpha",
+    campus: "Oakridge East Legon Campus",
+    rollNumber: "OAK-3A-01",
+    academicYear: "2026 - 2027",
+    gpa: "3.91",
+    attendancePct: 98,
+    feesStatus: "Paid",
+    feesBalance: "GH₵0.00",
+    email: "k.annan.jr@oakridge.edu.gh",
+    phone: "+233 24 880 1122",
+    address: "East Legon Residential, Accra",
+    house: "Oak House",
+    bloodGroup: "O+",
+    allergies: "None",
+    nationalId: "GHA-5521902-2",
+    classTutor: "Mr. Mensah",
+    guardians: [
+      { name: "Mr. Kofi Annan Sr.", relation: "Father", phone: "+233 24 880 1100", email: "k.annan@oakridgeparent.gh", isPrimary: true },
+    ],
+  },
+  // Greenwood High (SCH-003)
+  {
+    id: "STU-GW-001",
+    schoolId: "SCH-003",
+    fullName: "Esi Badu",
+    firstName: "Esi",
+    lastName: "Badu",
+    gender: "Female",
+    dob: "2011-05-17",
+    grade: "Grade 9",
+    section: "Grade 9 Alpha",
+    campus: "Greenwood Kumasi Campus",
+    rollNumber: "GW-9A-03",
+    academicYear: "2026 - 2027",
+    gpa: "3.86",
+    attendancePct: 97,
+    feesStatus: "Paid",
+    feesBalance: "GH₵0.00",
+    email: "e.badu@greenwood.edu.gh",
+    phone: "+233 20 771 3344",
+    address: "Nhyiaeso, Kumasi",
+    house: "Emerald House",
+    bloodGroup: "A+",
+    allergies: "None",
+    nationalId: "GHA-3310889-5",
+    classTutor: "Miss Owusu",
+    guardians: [
+      { name: "Mrs. Efua Badu", relation: "Mother", phone: "+233 20 771 3300", email: "efua.badu@gmail.com", isPrimary: true },
+    ],
+  },
 ];
 
 // Screen 3: Timetable Data (Weekly & Daily)
@@ -381,15 +441,20 @@ const ACTIVE_STUDENT_KEY = "sms_active_student_portal_user";
 const ASSIGNMENTS_KEY = "sms_student_assignments_storage";
 const NOTIFICATIONS_KEY = "sms_student_notifications_storage";
 
+export function getPortalStudents(schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
+  return PORTAL_STUDENTS.filter((s) => (s.schoolId || "SCH-001") === targetId);
+}
+
 export function getActiveStudent(schoolId) {
   const targetId = schoolId || getActiveSchoolId();
   try {
     const raw = localStorage.getItem(`${ACTIVE_STUDENT_KEY}_${targetId}`);
     if (raw) return JSON.parse(raw);
-    const found = PORTAL_STUDENTS.find((s) => !s.schoolId || s.schoolId === targetId);
-    return found || PORTAL_STUDENTS[0];
+    const found = PORTAL_STUDENTS.find((s) => (s.schoolId || "SCH-001") === targetId);
+    return found || null;
   } catch {
-    return PORTAL_STUDENTS[0];
+    return PORTAL_STUDENTS.find((s) => (s.schoolId || "SCH-001") === targetId) || null;
   }
 }
 
@@ -404,9 +469,9 @@ export function getStoredAssignments(schoolId) {
   try {
     const raw = localStorage.getItem(`${ASSIGNMENTS_KEY}_${targetId}`);
     if (raw) return JSON.parse(raw);
-    return INITIAL_ASSIGNMENTS.filter((a) => !a.schoolId || a.schoolId === targetId);
+    return INITIAL_ASSIGNMENTS.filter((a) => (a.schoolId || "SCH-001") === targetId);
   } catch {
-    return INITIAL_ASSIGNMENTS.filter((a) => !a.schoolId || a.schoolId === targetId);
+    return INITIAL_ASSIGNMENTS.filter((a) => (a.schoolId || "SCH-001") === targetId);
   }
 }
 
@@ -420,9 +485,9 @@ export function getStoredNotifications(schoolId) {
   try {
     const raw = localStorage.getItem(`${NOTIFICATIONS_KEY}_${targetId}`);
     if (raw) return JSON.parse(raw);
-    return STUDENT_NOTIFICATIONS.filter((n) => !n.schoolId || n.schoolId === targetId);
+    return STUDENT_NOTIFICATIONS.filter((n) => (n.schoolId || "SCH-001") === targetId);
   } catch {
-    return STUDENT_NOTIFICATIONS.filter((n) => !n.schoolId || n.schoolId === targetId);
+    return STUDENT_NOTIFICATIONS.filter((n) => (n.schoolId || "SCH-001") === targetId);
   }
 }
 

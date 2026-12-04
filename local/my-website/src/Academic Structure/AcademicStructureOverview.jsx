@@ -1,20 +1,40 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import AcademicNav from "./AcademicNav";
 import "./AcademicStructureOverview.css";
 import {
-  EDUCATION_LEVELS,
-  CLASSES_LIST,
-  STREAMS_LIST,
-  SUBJECTS_LIST,
-  DEPARTMENTS_LIST,
+  getEducationLevels,
+  getClasses,
+  getStreams,
+  getSubjects,
+  getDepartments,
 } from "./academicData";
 import SpinningWordsBackground from "../components/SpinningWordsBackground";
 import MotivationQuoteWidget from "../components/MotivationQuoteWidget";
 
 export default function AcademicStructureOverview({ onNavigate }) {
+  const [educationLevels, setEducationLevels] = useState(() => getEducationLevels());
+  const [classesList, setClassesList] = useState(() => getClasses());
+  const [streamsList, setStreamsList] = useState(() => getStreams());
+  const [subjectsList, setSubjectsList] = useState(() => getSubjects());
+  const [departmentsList, setDepartmentsList] = useState(() => getDepartments());
+
+  useEffect(() => {
+    const handleSchoolChanged = () => {
+      setEducationLevels(getEducationLevels());
+      setClassesList(getClasses());
+      setStreamsList(getStreams());
+      setSubjectsList(getSubjects());
+      setDepartmentsList(getDepartments());
+    };
+    window.addEventListener("activeSchoolChanged", handleSchoolChanged);
+    return () => window.removeEventListener("activeSchoolChanged", handleSchoolChanged);
+  }, []);
+
   const [expandedLevels, setExpandedLevels] = useState({
     "LVL-004": true, // SHS expanded by default
     "LVL-005": true, // Tertiary expanded
+    "LVL-OAK-001": true,
+    "LVL-GW-001": true,
   });
 
   const [activeTab, setActiveTab] = useState("tree"); // "tree", "matrix", "departments"
@@ -59,7 +79,7 @@ export default function AcademicStructureOverview({ onNavigate }) {
             <span className="aso-kpi-label">Education Levels</span>
             <span className="aso-kpi-icon">🏛️</span>
           </div>
-          <div className="aso-kpi-val">{EDUCATION_LEVELS.length} Tiers</div>
+          <div className="aso-kpi-val">{educationLevels.length} Tiers</div>
           <div className="aso-kpi-sub">KG, Primary, JHS, SHS & Tertiary</div>
         </div>
 
@@ -69,9 +89,9 @@ export default function AcademicStructureOverview({ onNavigate }) {
             <span className="aso-kpi-icon">🏫</span>
           </div>
           <div className="aso-kpi-val" style={{ color: "#38bdf8" }}>
-            {CLASSES_LIST.length} Grades
+            {classesList.length} Grades
           </div>
-          <div className="aso-kpi-sub">{STREAMS_LIST.length} Specialized Stream Sections</div>
+          <div className="aso-kpi-sub">{streamsList.length} Specialized Stream Sections</div>
         </div>
 
         <div className="aso-kpi-card">
@@ -80,7 +100,7 @@ export default function AcademicStructureOverview({ onNavigate }) {
             <span className="aso-kpi-icon">📚</span>
           </div>
           <div className="aso-kpi-val" style={{ color: "#34d399" }}>
-            {SUBJECTS_LIST.length} Subjects
+            {subjectsList.length} Subjects
           </div>
           <div className="aso-kpi-sub">Managed by 5 Academic Departments</div>
         </div>
@@ -143,9 +163,9 @@ export default function AcademicStructureOverview({ onNavigate }) {
           </div>
 
           <div className="aso-tree-root">
-            {EDUCATION_LEVELS.map((level) => {
+            {educationLevels.map((level) => {
               const isExpanded = !!expandedLevels[level.id];
-              const levelClasses = CLASSES_LIST.filter((c) => c.levelId === level.id);
+              const levelClasses = classesList.filter((c) => c.levelId === level.id);
 
               return (
                 <div key={level.id} className="aso-level-block">
@@ -181,7 +201,7 @@ export default function AcademicStructureOverview({ onNavigate }) {
                   {isExpanded && (
                     <div className="aso-children-classes">
                       {levelClasses.map((cls) => {
-                        const classStreams = STREAMS_LIST.filter(
+                        const classStreams = streamsList.filter(
                           (s) => s.classId === cls.id
                         );
 
@@ -281,7 +301,7 @@ export default function AcademicStructureOverview({ onNavigate }) {
                 </tr>
               </thead>
               <tbody>
-                {SUBJECTS_LIST.map((sub) => (
+                {subjectsList.map((sub) => (
                   <tr key={sub.id}>
                     <td>
                       <div className="aso-sub-cell">
@@ -337,8 +357,8 @@ export default function AcademicStructureOverview({ onNavigate }) {
           </div>
 
           <div className="aso-depts-grid">
-            {DEPARTMENTS_LIST.map((dept) => {
-              const deptSubjects = SUBJECTS_LIST.filter(
+            {departmentsList.map((dept) => {
+              const deptSubjects = subjectsList.filter(
                 (s) => s.departmentId === dept.id
               );
 

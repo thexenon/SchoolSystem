@@ -1,17 +1,28 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import AcademicNav from "./AcademicNav";
 import "./StreamsAndSections.css";
-import { STREAMS_LIST, CLASSES_LIST } from "./academicData";
+import { getStreams, getClasses } from "./academicData";
 import SpinningWordsBackground from "../components/SpinningWordsBackground";
 import MotivationQuoteWidget from "../components/MotivationQuoteWidget";
 
 export default function StreamsAndSections({ onNavigate }) {
-  const [streams, setStreams] = useState(STREAMS_LIST);
+  const [streams, setStreams] = useState(() => getStreams());
+  const [classesList, setClassesList] = useState(() => getClasses());
   const [selectedClass, setSelectedClass] = useState("ALL");
   const [searchQuery, setSearchQuery] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingStream, setEditingStream] = useState(null);
   const [toastMessage, setToastMessage] = useState(null);
+
+  useEffect(() => {
+    const handleSchoolChanged = () => {
+      setStreams(getStreams());
+      setClassesList(getClasses());
+      setSelectedClass("ALL");
+    };
+    window.addEventListener("activeSchoolChanged", handleSchoolChanged);
+    return () => window.removeEventListener("activeSchoolChanged", handleSchoolChanged);
+  }, []);
 
   // Form State
   const [formData, setFormData] = useState({
@@ -63,7 +74,7 @@ export default function StreamsAndSections({ onNavigate }) {
       return;
     }
 
-    const matchedClass = CLASSES_LIST.find((c) => c.id === formData.classId);
+    const matchedClass = classesList.find((c) => c.id === formData.classId);
     const className = matchedClass ? matchedClass.name : "Grade 11 (Senior High 2)";
 
     if (editingStream) {
@@ -213,7 +224,7 @@ export default function StreamsAndSections({ onNavigate }) {
             onChange={(e) => setSelectedClass(e.target.value)}
           >
             <option value="ALL">All Parent Classes</option>
-            {CLASSES_LIST.map((c) => (
+            {classesList.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name} ({c.code})
               </option>
@@ -367,7 +378,7 @@ export default function StreamsAndSections({ onNavigate }) {
                       setFormData({ ...formData, classId: e.target.value })
                     }
                   >
-                    {CLASSES_LIST.map((c) => (
+                    {classesList.map((c) => (
                       <option key={c.id} value={c.id}>
                         {c.name}
                       </option>

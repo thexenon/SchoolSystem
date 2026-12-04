@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import AttendanceNav from "./AttendanceNav";
 import "./StudentAttendanceHistory.css";
@@ -8,13 +8,23 @@ import SpinningWordsBackground from "../components/SpinningWordsBackground";
 import MotivationQuoteWidget from "../components/MotivationQuoteWidget";
 
 export default function StudentAttendanceHistory({ onNavigate }) {
-  const allStudents = getStudents("ALL");
+  const [allStudents, setAllStudents] = useState(() => getStudents());
   const [selectedStudentId, setSelectedStudentId] = useState(
-    allStudents[0]?.id || "STU-SMIA-002"
+    () => getStudents()[0]?.id || ""
   );
   const [historyList, setHistoryList] = useState(ATTENDANCE_HISTORY_SAMPLE);
   const [monthFilter, setMonthFilter] = useState("November 2026");
   const [toastMessage, setToastMessage] = useState(null);
+
+  useEffect(() => {
+    const handleSchoolChanged = () => {
+      const next = getStudents();
+      setAllStudents(next);
+      setSelectedStudentId(next[0]?.id || "");
+    };
+    window.addEventListener("activeSchoolChanged", handleSchoolChanged);
+    return () => window.removeEventListener("activeSchoolChanged", handleSchoolChanged);
+  }, []);
 
   const selectedStudent =
     allStudents.find((s) => s.id === selectedStudentId) || allStudents[0];
@@ -26,7 +36,7 @@ export default function StudentAttendanceHistory({ onNavigate }) {
 
   const handlePrintRecord = () => {
     window.print();
-    showToast(`Prepared attendance transcript for ${selectedStudent.fullName}.`);
+    showToast(`Prepared attendance transcript for ${selectedStudent?.fullName || "Student"}.`);
   };
 
   const presentDays = historyList.filter((h) => h.status === "Present").length;

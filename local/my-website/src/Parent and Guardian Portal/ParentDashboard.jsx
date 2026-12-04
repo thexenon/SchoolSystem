@@ -33,15 +33,15 @@ export default function ParentDashboard() {
     setTimeout(() => setToast(null), 3500);
   };
 
-  const parentChildren = LINKED_CHILDREN.filter((c) =>
-    parent.linkedStudentIds.includes(c.id)
-  );
+  const parentChildren = parent
+    ? LINKED_CHILDREN.filter((c) => parent.linkedStudentIds?.includes(c.id))
+    : [];
 
   const activeChild =
-    parentChildren.find((c) => c.id === activeChildId) || parentChildren[0];
+    parentChildren.find((c) => c.id === activeChildId) || parentChildren[0] || null;
 
-  const attendanceLogs = CHILD_ATTENDANCE_LOGS[activeChild.id] || [];
-  const results = CHILD_RESULTS_DATA[activeChild.id] || null;
+  const attendanceLogs = activeChild ? (CHILD_ATTENDANCE_LOGS[activeChild.id] || []) : [];
+  const results = activeChild ? (CHILD_RESULTS_DATA[activeChild.id] || null) : null;
 
   const handleSelectChild = (id) => {
     setActiveChildId(id);
@@ -49,6 +49,20 @@ export default function ParentDashboard() {
     window.dispatchEvent(new Event("childChanged"));
     showToast(`Switched active view to ${LINKED_CHILDREN.find((c) => c.id === id)?.fullName}!`);
   };
+
+  if (!parent || !activeChild) {
+    return (
+      <div className="pd-container">
+        <ParentNav title="Parent Dashboard" subtitle="No Guardian Profile Linked Yet" />
+        <div className="pd-card" style={{ margin: "32px auto", maxWidth: "680px", textAlign: "center", padding: "40px" }}>
+          <h2>No Guardian or Ward Records Linked for This School</h2>
+          <p style={{ color: "#94a3b8" }}>
+            Enroll students and link guardian accounts for this school to view ward progress, attendance, and fee bills.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="pd-container">

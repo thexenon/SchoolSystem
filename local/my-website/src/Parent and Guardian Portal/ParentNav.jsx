@@ -1,8 +1,8 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   getActiveParent,
-  LINKED_CHILDREN,
+  getLinkedChildren,
   getActiveChildId,
   saveActiveChildId,
 } from "./parentData";
@@ -13,15 +13,26 @@ import "./ParentNav.css";
 
 export default function ParentNav({ title, subtitle, badge }) {
   const location = useLocation();
-  const parent = getActiveParent();
-  const [activeChildId, setActiveChildIdState] = useState(getActiveChildId());
+  const [parent, setParent] = useState(() => getActiveParent());
+  const [linkedChildren, setLinkedChildren] = useState(() => getLinkedChildren());
+  const [activeChildId, setActiveChildIdState] = useState(() => getActiveChildId());
   const [quoteOpen, setQuoteOpen] = useState(false);
   const tenant = useSchoolTenant();
   const schoolName = tenant?.currentSchoolName || "St. Mary International Academy";
 
-  const parentChildren = LINKED_CHILDREN.filter((c) =>
-    parent.linkedStudentIds.includes(c.id)
-  );
+  useEffect(() => {
+    const handleSchoolChanged = () => {
+      setParent(getActiveParent());
+      setLinkedChildren(getLinkedChildren());
+      setActiveChildIdState(getActiveChildId());
+    };
+    window.addEventListener("activeSchoolChanged", handleSchoolChanged);
+    return () => window.removeEventListener("activeSchoolChanged", handleSchoolChanged);
+  }, []);
+
+  const parentChildren = parent
+    ? linkedChildren.filter((c) => parent.linkedStudentIds?.includes(c.id))
+    : linkedChildren;
 
   const handleChildChange = (e) => {
     const newId = e.target.value;

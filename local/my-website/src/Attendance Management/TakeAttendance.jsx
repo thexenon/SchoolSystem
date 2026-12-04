@@ -2,12 +2,13 @@ import React, { useState, useEffect } from "react";
 import AttendanceNav from "./AttendanceNav";
 import "./TakeAttendance.css";
 import { getStudentAttendance } from "./attendanceData";
-import { STREAMS_LIST } from "../Academic Structure/academicData";
+import { getStreams } from "../Academic Structure/academicData";
 import SpinningWordsBackground from "../components/SpinningWordsBackground";
 import MotivationQuoteWidget from "../components/MotivationQuoteWidget";
 
 export default function TakeAttendance({ onNavigate }) {
-  const [selectedStream, setSelectedStream] = useState("Grade 11-A (General Science & STEM)");
+  const [streamsList, setStreamsList] = useState(() => getStreams());
+  const [selectedStream, setSelectedStream] = useState(() => getStreams()[0]?.name || "");
   const [selectedDate, setSelectedDate] = useState("2026-11-12");
   const [sessionPeriod, setSessionPeriod] = useState("Morning Assembly & Roll Call");
   const [attendanceList, setAttendanceList] = useState(() => getStudentAttendance());
@@ -16,6 +17,9 @@ export default function TakeAttendance({ onNavigate }) {
   useEffect(() => {
     const handleSchoolChanged = () => {
       setAttendanceList(getStudentAttendance());
+      const nextStreams = getStreams();
+      setStreamsList(nextStreams);
+      setSelectedStream(nextStreams[0]?.name || "");
     };
     window.addEventListener("activeSchoolChanged", handleSchoolChanged);
     return () => window.removeEventListener("activeSchoolChanged", handleSchoolChanged);
@@ -154,7 +158,7 @@ export default function TakeAttendance({ onNavigate }) {
               value={selectedStream}
               onChange={(e) => setSelectedStream(e.target.value)}
             >
-              {STREAMS_LIST.map((str) => (
+              {streamsList.map((str) => (
                 <option key={str.id} value={str.name}>
                   {str.name} ({str.room})
                 </option>

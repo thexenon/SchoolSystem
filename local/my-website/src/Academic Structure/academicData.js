@@ -67,6 +67,36 @@ export const EDUCATION_LEVELS = [
     status: "Active",
     campus: "Innovation Technology Campus",
   },
+  // Oakridge International (SCH-002)
+  {
+    id: "LVL-OAK-001",
+    schoolId: "SCH-002",
+    code: "OAK-SEN",
+    name: "Oakridge Senior School (IB Forms 1 - 3)",
+    description: "Upper secondary International Baccalaureate & STEM track.",
+    ageRange: "15 - 18 Years",
+    grades: ["Form 1", "Form 2", "Form 3"],
+    gradingSystem: "IB 7-Point & Percentage Scale",
+    activeClassesCount: 6,
+    totalStudents: 210,
+    status: "Active",
+    campus: "Oakridge East Legon Campus",
+  },
+  // Greenwood High (SCH-003)
+  {
+    id: "LVL-GW-001",
+    schoolId: "SCH-003",
+    code: "GW-JHS",
+    name: "Greenwood Junior High (Grades 7 - 9)",
+    description: "Core basic secondary curriculum leading to national BECE certification.",
+    ageRange: "12 - 15 Years",
+    grades: ["Grade 7", "Grade 8", "Grade 9"],
+    gradingSystem: "BECE Stanine Grading (1 - 9)",
+    activeClassesCount: 6,
+    totalStudents: 185,
+    status: "Active",
+    campus: "Greenwood Kumasi Campus",
+  },
 ];
 
 export const CLASSES_LIST = [
@@ -154,6 +184,53 @@ export const CLASSES_LIST = [
     academicYear: "2026/2027",
     status: "Active",
   },
+  // Oakridge International (SCH-002)
+  {
+    id: "CLS-OAK-001",
+    schoolId: "SCH-002",
+    code: "OAK-F3",
+    name: "Form 3 (IB Year 2)",
+    levelId: "LVL-OAK-001",
+    levelName: "Oakridge Senior School",
+    headTeacher: "Mr. Mensah",
+    room: "STEM Block, Room 301",
+    capacity: 60,
+    enrolledCount: 54,
+    streamsCount: 2,
+    academicYear: "2026/2027",
+    status: "Active",
+  },
+  {
+    id: "CLS-OAK-002",
+    schoolId: "SCH-002",
+    code: "OAK-F2",
+    name: "Form 2 (IB Year 1)",
+    levelId: "LVL-OAK-001",
+    levelName: "Oakridge Senior School",
+    headTeacher: "Mrs. Appiah",
+    room: "Commerce Hall, Room 204",
+    capacity: 65,
+    enrolledCount: 58,
+    streamsCount: 2,
+    academicYear: "2026/2027",
+    status: "Active",
+  },
+  // Greenwood High (SCH-003)
+  {
+    id: "CLS-GW-001",
+    schoolId: "SCH-003",
+    code: "GW-G9",
+    name: "Grade 9 (BECE Final)",
+    levelId: "LVL-GW-001",
+    levelName: "Greenwood Junior High",
+    headTeacher: "Miss Owusu",
+    room: "Main Block, Room 104",
+    capacity: 70,
+    enrolledCount: 62,
+    streamsCount: 2,
+    academicYear: "2026/2027",
+    status: "Active",
+  },
 ];
 
 export const STREAMS_LIST = [
@@ -227,6 +304,53 @@ export const STREAMS_LIST = [
     subjectsCount: 9,
     status: "Active",
   },
+  // Oakridge International (SCH-002)
+  {
+    id: "STR-OAK-001",
+    schoolId: "SCH-002",
+    code: "OAK-3A",
+    name: "Form 3 Science Alpha",
+    classId: "CLS-OAK-001",
+    className: "Form 3 (IB Year 2)",
+    specialization: "IB Physics, Chemistry & Higher Math",
+    classTeacher: "Mr. Mensah",
+    room: "STEM Block Room 301",
+    capacity: 30,
+    enrolledCount: 28,
+    subjectsCount: 8,
+    status: "Active",
+  },
+  {
+    id: "STR-OAK-002",
+    schoolId: "SCH-002",
+    code: "OAK-2B",
+    name: "Form 2 Business & Commerce",
+    classId: "CLS-OAK-002",
+    className: "Form 2 (IB Year 1)",
+    specialization: "Accounting, Finance & Economics",
+    classTeacher: "Mrs. Appiah",
+    room: "Commerce Hall 204",
+    capacity: 32,
+    enrolledCount: 29,
+    subjectsCount: 8,
+    status: "Active",
+  },
+  // Greenwood High (SCH-003)
+  {
+    id: "STR-GW-001",
+    schoolId: "SCH-003",
+    code: "GW-9A",
+    name: "Grade 9 Alpha",
+    classId: "CLS-GW-001",
+    className: "Grade 9 (BECE Final)",
+    specialization: "Core JHS STEM & Humanities",
+    classTeacher: "Miss Owusu",
+    room: "Main Block Room 104",
+    capacity: 35,
+    enrolledCount: 31,
+    subjectsCount: 9,
+    status: "Active",
+  },
 ];
 
 export const DEPARTMENTS_LIST = [
@@ -293,6 +417,50 @@ export const DEPARTMENTS_LIST = [
     facultyCount: 7,
     subjectsCount: 5,
     annualBudget: "GH₵160,000.00",
+    status: "Active",
+  },
+  // Oakridge International (SCH-002)
+  {
+    id: "DPT-OAK-01",
+    schoolId: "SCH-002",
+    code: "OAK-SCI",
+    name: "Oakridge Sciences & Engineering",
+    hod: "Dr. Kwesi Appiah",
+    email: "k.appiah@oakridge.edu.gh",
+    phone: "+233 24 881 2201",
+    location: "Oakridge STEM Tower",
+    facultyCount: 14,
+    subjectsCount: 10,
+    annualBudget: "GH₵280,000.00",
+    status: "Active",
+  },
+  {
+    id: "DPT-OAK-02",
+    schoolId: "SCH-002",
+    code: "OAK-BUS",
+    name: "Oakridge Business & Economics",
+    hod: "Mrs. Appiah",
+    email: "appiah@oakridge.edu.gh",
+    phone: "+233 24 881 2202",
+    location: "Commerce Block, East Legon",
+    facultyCount: 9,
+    subjectsCount: 6,
+    annualBudget: "GH₵190,000.00",
+    status: "Active",
+  },
+  // Greenwood High (SCH-003)
+  {
+    id: "DPT-GW-01",
+    schoolId: "SCH-003",
+    code: "GW-CORE",
+    name: "Greenwood Core Studies",
+    hod: "Mrs. Grace Mensah",
+    email: "g.mensah@greenwood.edu.gh",
+    phone: "+233 20 554 9001",
+    location: "Main Academic Block, Kumasi",
+    facultyCount: 11,
+    subjectsCount: 8,
+    annualBudget: "GH₵150,000.00",
     status: "Active",
   },
 ];
@@ -410,6 +578,53 @@ export const SUBJECTS_LIST = [
     syllabusCode: "WAEC-BIO-2026",
     status: "Active",
   },
+  // Oakridge International (SCH-002)
+  {
+    id: "SUB-OAK-001",
+    schoolId: "SCH-002",
+    code: "IB-PHY-HL",
+    title: "IB Higher Level Physics",
+    category: "Core",
+    departmentId: "DPT-OAK-01",
+    departmentName: "Oakridge Sciences & Engineering",
+    periodsPerWeek: 6,
+    creditHours: 4,
+    leadTeacher: "Mr. Mensah",
+    levels: ["Form 2", "Form 3"],
+    syllabusCode: "IB-PHY-2026",
+    status: "Active",
+  },
+  {
+    id: "SUB-OAK-002",
+    schoolId: "SCH-002",
+    code: "IB-BUS-SL",
+    title: "International Business Management",
+    category: "Elective",
+    departmentId: "DPT-OAK-02",
+    departmentName: "Oakridge Business & Economics",
+    periodsPerWeek: 4,
+    creditHours: 3,
+    leadTeacher: "Mrs. Appiah",
+    levels: ["Form 2", "Form 3"],
+    syllabusCode: "IB-BUS-2026",
+    status: "Active",
+  },
+  // Greenwood High (SCH-003)
+  {
+    id: "SUB-GW-001",
+    schoolId: "SCH-003",
+    code: "GW-MTH-09",
+    title: "Integrated Mathematics 9",
+    category: "Core",
+    departmentId: "DPT-GW-01",
+    departmentName: "Greenwood Core Studies",
+    periodsPerWeek: 5,
+    creditHours: 4,
+    leadTeacher: "Miss Owusu",
+    levels: ["Grade 8", "Grade 9"],
+    syllabusCode: "GES-MTH-2026",
+    status: "Active",
+  },
 ];
 
 export const PROGRAMMES_LIST = [
@@ -476,6 +691,36 @@ export const PROGRAMMES_LIST = [
     creditsRequired: 24,
     enrolledStudents: 68,
     accreditationStatus: "Cambridge Assessment International",
+    status: "Active",
+  },
+  // Oakridge International (SCH-002)
+  {
+    id: "PRG-OAK-001",
+    schoolId: "SCH-002",
+    code: "IB-STEM",
+    name: "International Baccalaureate STEM Diploma",
+    degreeAwarded: "IB Diploma",
+    duration: "2 Academic Years",
+    departmentName: "Oakridge Sciences & Engineering",
+    tuitionFeePerTerm: "GH₵7,200.00",
+    creditsRequired: 36,
+    enrolledStudents: 95,
+    accreditationStatus: "IB World School Accredited",
+    status: "Active",
+  },
+  // Greenwood High (SCH-003)
+  {
+    id: "PRG-GW-001",
+    schoolId: "SCH-003",
+    code: "GES-JHS",
+    name: "Greenwood BECE & STEM Foundation",
+    degreeAwarded: "BECE Certificate",
+    duration: "3 Academic Years",
+    departmentName: "Greenwood Core Studies",
+    tuitionFeePerTerm: "GH₵2,800.00",
+    creditsRequired: 24,
+    enrolledStudents: 140,
+    accreditationStatus: "GES Accredited",
     status: "Active",
   },
 ];
@@ -655,45 +900,86 @@ export const INITIAL_ALLOCATIONS = [
     assignedDate: "—",
     status: "Pending Allocation",
   },
+  // Oakridge International (SCH-002)
+  {
+    id: "ALC-OAK-001",
+    schoolId: "SCH-002",
+    studentId: "STU-OAK-001",
+    studentName: "Kofi Annan Jr.",
+    gender: "Male",
+    level: "Senior High School",
+    assignedClass: "Form 3",
+    assignedStream: "Form 3 Science Alpha",
+    rollNumber: "OAK-3A-01",
+    assignedDate: "2026-09-05",
+    status: "Confirmed",
+  },
+  {
+    id: "ALC-OAK-002",
+    schoolId: "SCH-002",
+    studentId: "STU-OAK-002",
+    studentName: "Abena Mansa",
+    gender: "Female",
+    level: "Senior High School",
+    assignedClass: "Form 2",
+    assignedStream: "Form 2 Business & Commerce",
+    rollNumber: "OAK-2B-05",
+    assignedDate: "2026-09-05",
+    status: "Confirmed",
+  },
+  // Greenwood High (SCH-003)
+  {
+    id: "ALC-GW-001",
+    schoolId: "SCH-003",
+    studentId: "STU-GW-001",
+    studentName: "Esi Badu",
+    gender: "Female",
+    level: "Junior High School",
+    assignedClass: "Grade 9",
+    assignedStream: "Grade 9 Alpha",
+    rollNumber: "GW-9A-03",
+    assignedDate: "2026-09-06",
+    status: "Confirmed",
+  },
 ];
 
-// Multi-Tenant Scoped Getters
+// Multi-Tenant Scoped Getters (strict tenant match: untagged defaults to SCH-001)
 export function getEducationLevels(schoolId) {
   const targetId = schoolId || getActiveSchoolId();
-  return EDUCATION_LEVELS.filter((item) => !item.schoolId || item.schoolId === targetId);
+  return EDUCATION_LEVELS.filter((item) => (item.schoolId || "SCH-001") === targetId);
 }
 
 export function getClasses(schoolId) {
   const targetId = schoolId || getActiveSchoolId();
-  return CLASSES_LIST.filter((item) => !item.schoolId || item.schoolId === targetId);
+  return CLASSES_LIST.filter((item) => (item.schoolId || "SCH-001") === targetId);
 }
 
 export function getStreams(schoolId) {
   const targetId = schoolId || getActiveSchoolId();
-  return STREAMS_LIST.filter((item) => !item.schoolId || item.schoolId === targetId);
+  return STREAMS_LIST.filter((item) => (item.schoolId || "SCH-001") === targetId);
 }
 
 export function getSubjects(schoolId) {
   const targetId = schoolId || getActiveSchoolId();
-  return SUBJECTS_LIST.filter((item) => !item.schoolId || item.schoolId === targetId);
+  return SUBJECTS_LIST.filter((item) => (item.schoolId || "SCH-001") === targetId);
 }
 
 export function getDepartments(schoolId) {
   const targetId = schoolId || getActiveSchoolId();
-  return DEPARTMENTS_LIST.filter((item) => !item.schoolId || item.schoolId === targetId);
+  return DEPARTMENTS_LIST.filter((item) => (item.schoolId || "SCH-001") === targetId);
 }
 
 export function getProgrammes(schoolId) {
   const targetId = schoolId || getActiveSchoolId();
-  return PROGRAMMES_LIST.filter((item) => !item.schoolId || item.schoolId === targetId);
+  return PROGRAMMES_LIST.filter((item) => (item.schoolId || "SCH-001") === targetId);
 }
 
 export function getCourses(schoolId) {
   const targetId = schoolId || getActiveSchoolId();
-  return COURSES_LIST.filter((item) => !item.schoolId || item.schoolId === targetId);
+  return COURSES_LIST.filter((item) => (item.schoolId || "SCH-001") === targetId);
 }
 
 export function getClassAllocations(schoolId) {
   const targetId = schoolId || getActiveSchoolId();
-  return INITIAL_ALLOCATIONS.filter((item) => !item.schoolId || item.schoolId === targetId);
+  return INITIAL_ALLOCATIONS.filter((item) => (item.schoolId || "SCH-001") === targetId);
 }

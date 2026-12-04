@@ -147,6 +147,61 @@ export const INITIAL_ASSIGNMENTS_DATA = [
     submittedCount: 18,
     gradedCount: 8,
   },
+  // Oakridge International (SCH-002)
+  {
+    id: "ASN-OAK-001",
+    schoolId: "SCH-002",
+    title: "IB Physics IA: Interferometry & Wavelength Measurement",
+    subject: "IB Higher Level Physics",
+    subjectCode: "IB-PHY-HL",
+    targetClass: "Form 3 Science Alpha",
+    teacher: "Mr. Mensah",
+    teacherEmail: "mensah@oakridge.edu.gh",
+    maxPoints: 100,
+    passingScore: 60,
+    dueDate: "2026-11-26",
+    dueTime: "11:59 PM",
+    status: "Published",
+    createdAt: "2026-11-11",
+    submissionType: "File Upload (.PDF)",
+    instructions: "Analyze optical fringe spacing across 5 laser wavelengths and compute uncertainty margins.",
+    attachments: [{ name: "Optics_IA_Rubric.pdf", size: "1.1 MB" }],
+    rubric: [
+      { criteria: "Personal Engagement & Design", points: 40 },
+      { criteria: "Data Analysis & Uncertainty", points: 40 },
+      { criteria: "Evaluation", points: 20 },
+    ],
+    totalEnrolled: 28,
+    submittedCount: 22,
+    gradedCount: 15,
+  },
+  // Greenwood High (SCH-003)
+  {
+    id: "ASN-GW-001",
+    schoolId: "SCH-003",
+    title: "Quadratic Equations & Word Problems Practice",
+    subject: "Integrated Mathematics 9",
+    subjectCode: "GW-MTH-09",
+    targetClass: "Grade 9 Alpha",
+    teacher: "Miss Owusu",
+    teacherEmail: "owusu@greenwood.edu.gh",
+    maxPoints: 50,
+    passingScore: 25,
+    dueDate: "2026-11-24",
+    dueTime: "04:00 PM",
+    status: "Published",
+    createdAt: "2026-11-10",
+    submissionType: "PDF Upload",
+    instructions: "Solve problems 1-20 using factorization and completing the square.",
+    attachments: [{ name: "Week5_Algebra_Sheet.pdf", size: "850 KB" }],
+    rubric: [
+      { criteria: "Working Steps", points: 30 },
+      { criteria: "Final Accuracy", points: 20 },
+    ],
+    totalEnrolled: 31,
+    submittedCount: 25,
+    gradedCount: 10,
+  },
 ];
 
 export const INITIAL_SUBMISSIONS_DATA = [
@@ -264,6 +319,46 @@ export const INITIAL_SUBMISSIONS_DATA = [
     gradedAt: "2026-11-15 11:30 AM",
     feedback: "Exemplary laboratory precision. Error calculation using propagation of uncertainties was very mature.",
   },
+  {
+    id: "SUB-OAK-001",
+    schoolId: "SCH-002",
+    assignmentId: "ASN-OAK-001",
+    studentId: "STU-OAK-001",
+    studentName: "Kofi Annan Jr.",
+    rollNumber: "OAK-3A-01",
+    classSection: "Form 3 Science Alpha",
+    submittedAt: "2026-11-16 09:15 AM",
+    status: "Graded",
+    fileUrl: "IB_Optics_IA_KofiAnnan.pdf",
+    fileSize: "2.9 MB",
+    punctuality: "On Time",
+    studentNote: "Included interferometer fringes dataset.",
+    gradePoints: 92,
+    maxPoints: 100,
+    gradedBy: "Mr. Mensah",
+    gradedAt: "2026-11-17 02:10 PM",
+    feedback: "Clear uncertainty propagation and concise conclusion.",
+  },
+  {
+    id: "SUB-GW-001",
+    schoolId: "SCH-003",
+    assignmentId: "ASN-GW-001",
+    studentId: "STU-GW-001",
+    studentName: "Esi Badu",
+    rollNumber: "GW-9A-03",
+    classSection: "Grade 9 Alpha",
+    submittedAt: "2026-11-15 04:05 PM",
+    status: "Submitted",
+    fileUrl: "Algebra_Set3_EsiBadu.pdf",
+    fileSize: "1.5 MB",
+    punctuality: "On Time",
+    studentNote: "All quadratic factorizations checked.",
+    gradePoints: null,
+    maxPoints: 50,
+    gradedBy: null,
+    gradedAt: null,
+    feedback: null,
+  },
 ];
 
 export const INITIAL_RESOURCES_DATA = [
@@ -357,6 +452,38 @@ export const INITIAL_RESOURCES_DATA = [
     description: "Framework guide for rhetorical analysis, poetry scansion, and APA thesis structuring.",
     url: "Literary_Devices_Handbook.docx",
   },
+  {
+    id: "RES-OAK-001",
+    schoolId: "SCH-002",
+    title: "IB Physics IA Lab Data Analysis Guide",
+    subject: "IB Higher Level Physics",
+    subjectCode: "IB-PHY-HL",
+    category: "Lab Manual",
+    targetClass: "Form 3 Science Alpha",
+    fileFormat: "PDF",
+    fileSize: "3.2 MB",
+    uploadedBy: "Mr. Mensah",
+    uploadDate: "2026-11-10",
+    downloads: 42,
+    description: "Uncertainty propagation and Vernier logger-pro lab protocols for Oakridge IB candidates.",
+    url: "Oakridge_IB_Physics_IA.pdf",
+  },
+  {
+    id: "RES-GW-001",
+    schoolId: "SCH-003",
+    title: "BECE Core Mathematics Past Questions Compendium",
+    subject: "Integrated Mathematics 9",
+    subjectCode: "GW-MTH-09",
+    category: "Past Questions",
+    targetClass: "Grade 9 Alpha",
+    fileFormat: "PDF",
+    fileSize: "4.1 MB",
+    uploadedBy: "Miss Owusu",
+    uploadDate: "2026-11-08",
+    downloads: 64,
+    description: "Solved WAEC BECE questions (2018-2025) for Greenwood Grade 9 revision.",
+    url: "Greenwood_BECE_Math_Pack.pdf",
+  },
 ];
 
 // Storage keys - Scoped by active school tenant
@@ -370,9 +497,9 @@ export function getAssignments(schoolId) {
   try {
     const raw = localStorage.getItem(`${ASSIGNMENTS_KEY}_${targetId}`);
     if (raw) return JSON.parse(raw);
-    return INITIAL_ASSIGNMENTS_DATA.filter((a) => !a.schoolId || a.schoolId === targetId);
+    return INITIAL_ASSIGNMENTS_DATA.filter((a) => (a.schoolId || "SCH-001") === targetId);
   } catch {
-    return INITIAL_ASSIGNMENTS_DATA.filter((a) => !a.schoolId || a.schoolId === targetId);
+    return INITIAL_ASSIGNMENTS_DATA.filter((a) => (a.schoolId || "SCH-001") === targetId);
   }
 }
 
@@ -386,9 +513,9 @@ export function getSubmissions(schoolId) {
   try {
     const raw = localStorage.getItem(`${SUBMISSIONS_KEY}_${targetId}`);
     if (raw) return JSON.parse(raw);
-    return INITIAL_SUBMISSIONS_DATA.filter((s) => !s.schoolId || s.schoolId === targetId);
+    return INITIAL_SUBMISSIONS_DATA.filter((s) => (s.schoolId || "SCH-001") === targetId);
   } catch {
-    return INITIAL_SUBMISSIONS_DATA.filter((s) => !s.schoolId || s.schoolId === targetId);
+    return INITIAL_SUBMISSIONS_DATA.filter((s) => (s.schoolId || "SCH-001") === targetId);
   }
 }
 
@@ -402,9 +529,9 @@ export function getResources(schoolId) {
   try {
     const raw = localStorage.getItem(`${RESOURCES_KEY}_${targetId}`);
     if (raw) return JSON.parse(raw);
-    return INITIAL_RESOURCES_DATA.filter((r) => !r.schoolId || r.schoolId === targetId);
+    return INITIAL_RESOURCES_DATA.filter((r) => (r.schoolId || "SCH-001") === targetId);
   } catch {
-    return INITIAL_RESOURCES_DATA.filter((r) => !r.schoolId || r.schoolId === targetId);
+    return INITIAL_RESOURCES_DATA.filter((r) => (r.schoolId || "SCH-001") === targetId);
   }
 }
 

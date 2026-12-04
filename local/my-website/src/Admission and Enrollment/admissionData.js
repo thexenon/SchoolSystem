@@ -443,8 +443,15 @@ export function getApplicants(targetSchoolId) {
   return all.filter((a) => (a.schoolId || "SCH-001") === currentSchool);
 }
 
-export function saveApplicants(data) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+export function saveApplicants(data, targetSchoolId) {
+  let listToPersist = data;
+  if (targetSchoolId !== "ALL") {
+    const currentSchool = targetSchoolId || getActiveSchoolId() || "SCH-001";
+    const otherSchools = getAllApplicantsRaw().filter((a) => (a.schoolId || "SCH-001") !== currentSchool);
+    const taggedCurrent = data.map((a) => ({ ...a, schoolId: a.schoolId || currentSchool }));
+    listToPersist = [...taggedCurrent, ...otherSchools];
+  }
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(listToPersist));
   window.dispatchEvent(new CustomEvent("admissionsDataChanged", { detail: data }));
 }
 
@@ -454,13 +461,17 @@ export function saveApplicant(applicant) {
   const updatedRecord = { ...applicant, schoolId };
   const idx = all.findIndex((a) => a.id === updatedRecord.id);
   const updatedList = idx >= 0 ? all.map((a, i) => (i === idx ? updatedRecord : a)) : [updatedRecord, ...all];
-  saveApplicants(updatedList);
+  saveApplicants(updatedList, "ALL");
   return updatedRecord;
 }
 
-export function getApplicantById(id) {
+export function getApplicantById(id, targetSchoolId) {
   const all = getAllApplicantsRaw();
-  return all.find((a) => a.id === id) || null;
+  if (targetSchoolId === "ALL") {
+    return all.find((a) => a.id === id) || null;
+  }
+  const currentSchool = targetSchoolId || getActiveSchoolId() || "SCH-001";
+  return all.find((a) => a.id === id && (a.schoolId || "SCH-001") === currentSchool) || null;
 }
 
 /**

@@ -64,7 +64,7 @@ function TeacherPortal({ onNavigate, onLogout }) {
     }
   });
 
-  const studentsList = getStudents("ALL").slice(0, 8);
+  const studentsList = getStudents().slice(0, 8);
   const [activeTab, setActiveTab] = useState("attendance");
   const [toastMessage, setToastMessage] = useState(null);
 

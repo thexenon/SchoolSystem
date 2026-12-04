@@ -1,16 +1,26 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import AcademicNav from "./AcademicNav";
 import "./ProgrammeManagement.css";
-import { PROGRAMMES_LIST, DEPARTMENTS_LIST } from "./academicData";
+import { getProgrammes, getDepartments } from "./academicData";
 import SpinningWordsBackground from "../components/SpinningWordsBackground";
 import MotivationQuoteWidget from "../components/MotivationQuoteWidget";
 
 export default function ProgrammeManagement({ onNavigate }) {
-  const [programmes, setProgrammes] = useState(PROGRAMMES_LIST);
+  const [programmes, setProgrammes] = useState(() => getProgrammes());
+  const [departmentsList, setDepartmentsList] = useState(() => getDepartments());
   const [searchQuery, setSearchQuery] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProg, setEditingProg] = useState(null);
   const [toastMessage, setToastMessage] = useState(null);
+
+  useEffect(() => {
+    const handleSchoolChanged = () => {
+      setProgrammes(getProgrammes());
+      setDepartmentsList(getDepartments());
+    };
+    window.addEventListener("activeSchoolChanged", handleSchoolChanged);
+    return () => window.removeEventListener("activeSchoolChanged", handleSchoolChanged);
+  }, []);
 
   // Form State
   const [formData, setFormData] = useState({
@@ -384,7 +394,7 @@ export default function ProgrammeManagement({ onNavigate }) {
                       setFormData({ ...formData, departmentName: e.target.value })
                     }
                   >
-                    {DEPARTMENTS_LIST.map((d) => (
+                    {departmentsList.map((d) => (
                       <option key={d.id} value={d.name}>
                         {d.name}
                       </option>

@@ -364,27 +364,27 @@ export const STAFF_ATTENDANCE = [
 export function getStudentAttendance(schoolId) {
   const targetId = schoolId || getActiveSchoolId();
   return INITIAL_STUDENT_ATTENDANCE.filter(
-    (item) => !item.schoolId || item.schoolId === targetId
+    (item) => (item.schoolId || "SCH-001") === targetId
   );
 }
 
 export function getAbsenceAlerts(schoolId) {
   const targetId = schoolId || getActiveSchoolId();
   return ABSENCE_ALERTS.filter(
-    (item) => !item.schoolId || item.schoolId === targetId
+    (item) => (item.schoolId || "SCH-001") === targetId
   );
 }
 
 export function getAttendanceCorrections(schoolId) {
   const targetId = schoolId || getActiveSchoolId();
   return ATTENDANCE_CORRECTIONS.filter(
-    (item) => !item.schoolId || item.schoolId === targetId
+    (item) => (item.schoolId || "SCH-001") === targetId
   );
 }
 
 export function getStaffAttendance(schoolId) {
   const targetId = schoolId || getActiveSchoolId();
   return STAFF_ATTENDANCE.filter(
-    (item) => !item.schoolId || item.schoolId === targetId
+    (item) => (item.schoolId || "SCH-001") === targetId
   );
 }

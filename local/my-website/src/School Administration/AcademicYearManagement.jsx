@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import "./SchoolDashboard.css";
 import "./AcademicYearManagement.css";
 import { getActiveSchoolAdmin } from "../Platform Administration/schoolAdminAuth";
+import SchoolTenantBanner from "../components/SchoolTenantBanner";
 
 const INITIAL_ACADEMIC_YEARS = [
   {
@@ -134,6 +135,7 @@ function AcademicYearManagement({ onNavigate }) {
 
   return (
     <div className="sch-page-wrapper">
+      <SchoolTenantBanner />
       {/* Navigation */}
       <nav className="school-nav-bar">
         <div className="school-brand">

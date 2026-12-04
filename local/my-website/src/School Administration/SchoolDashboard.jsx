@@ -9,17 +9,10 @@ import {
   logoutSchoolAdmin,
 } from "../Platform Administration/schoolAdminAuth";
 import { getStudents } from "../Student Management/studentData";
+import { getPayments } from "../School Fees and Finance/financeData";
 import SpinningWordsBackground from "../components/SpinningWordsBackground";
 import MotivationQuoteWidget from "../components/MotivationQuoteWidget";
 import DailyQuotePopupModal from "../components/DailyQuotePopupModal";
-
-const RECENT_FEE_COLLECTIONS = [
-  { id: "TX-9021", student: "Elena Rostova", grade: "Grade 11-A", amount: "GH₵3,450.00", feeType: "Term 1 Tuition", method: "MTN Mobile Money", date: "Today, 10:24 AM", status: "Paid" },
-  { id: "TX-9020", student: "Lucas Vance", grade: "Grade 10-B", amount: "GH₵1,200.00", feeType: "Lab & Tech Fee", method: "Telecel Cash", date: "Today, 09:15 AM", status: "Paid" },
-  { id: "TX-9019", student: "Liam Carter", grade: "Grade 10-A", amount: "GH₵4,200.00", feeType: "Full Academic Year", method: "GCB Bank Direct Deposit", date: "Yesterday", status: "Pending Clearance" },
-  { id: "TX-9018", student: "Sophia Martinez", grade: "Grade 11-B", amount: "GH₵850.00", feeType: "Athletics & Uniform", method: "Online Card Portal", date: "Nov 03, 2026", status: "Paid" },
-  { id: "TX-9017", student: "Noah Williams", grade: "Grade 10-B", amount: "GH₵3,450.00", feeType: "Term 1 Tuition", method: "Bank Standing Order", date: "Nov 02, 2026", status: "Overdue Notice Sent" },
-];
 
 const UPCOMING_ACTIVITIES = [
   { id: 1, title: "All-Campus Morning Assembly", desc: "Principal address & semester academic awards presentation", time: "Today • 08:30 AM", category: "Assembly", icon: "🏛️" },
@@ -36,14 +29,27 @@ function SchoolDashboard({ onNavigate, onLogout }) {
   const [showAdminDetails, setShowAdminDetails] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [schoolStudents, setSchoolStudents] = useState([]);
+  const [schoolPayments, setSchoolPayments] = useState([]);
   const [toastMessage, setToastMessage] = useState(null);
+
+  const loadTenantData = (admin) => {
+    const targetSchoolId = admin?.schoolId || "SCH-001";
+    setSchoolStudents(getStudents(targetSchoolId));
+    setSchoolPayments(getPayments(targetSchoolId));
+  };
 
   useEffect(() => {
     const currentAdmin = getActiveSchoolAdmin();
     setActiveAdmin(currentAdmin);
-    if (currentAdmin) {
-      setSchoolStudents(getStudents(currentAdmin.schoolId));
-    }
+    loadTenantData(currentAdmin);
+
+    const handleSchoolChanged = (e) => {
+      const nextAdmin = e.detail || getActiveSchoolAdmin();
+      setActiveAdmin(nextAdmin);
+      loadTenantData(nextAdmin);
+    };
+    window.addEventListener("activeSchoolChanged", handleSchoolChanged);
+    return () => window.removeEventListener("activeSchoolChanged", handleSchoolChanged);
   }, []);
 
   const schoolName = activeAdmin?.schoolName || "St. Mary International Academy";
@@ -64,7 +70,7 @@ function SchoolDashboard({ onNavigate, onLogout }) {
     const newAdmin = switchActiveSchool(schoolId);
     if (newAdmin) {
       setActiveAdmin(newAdmin);
-      setSchoolStudents(getStudents(newAdmin.schoolId));
+      loadTenantData(newAdmin);
       showToast(`Switched active school to ${newAdmin.schoolName}!`);
     }
   };
@@ -912,21 +918,33 @@ function SchoolDashboard({ onNavigate, onLogout }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {RECENT_FEE_COLLECTIONS.map((item) => (
-                    <tr key={item.id}>
-                      <td style={{ fontFamily: "JetBrains Mono, monospace", color: "#818cf8" }}>{item.id}</td>
-                      <td><strong>{item.student}</strong></td>
-                      <td style={{ color: "#94a3b8" }}>{item.grade}</td>
-                      <td>{item.feeType}</td>
-                      <td style={{ fontWeight: 700, color: "#34d399" }}>{item.amount}</td>
-                      <td style={{ fontSize: "12px", color: "#cbd5e1" }}>{item.method}</td>
-                      <td>
-                        <span className={`sch-badge ${item.status === "Paid" ? "sch-badge-success" : item.status.includes("Overdue") ? "sch-badge-danger" : "sch-badge-warning"}`}>
-                          {item.status}
-                        </span>
+                  {schoolPayments.length === 0 ? (
+                    <tr>
+                      <td colSpan="7" style={{ textAlign: "center", padding: "20px", color: "#94a3b8" }}>
+                        No fee payments recorded for {schoolName} yet.
                       </td>
                     </tr>
-                  ))}
+                  ) : (
+                    schoolPayments.slice(0, 5).map((item) => (
+                      <tr key={item.id}>
+                        <td style={{ fontFamily: "JetBrains Mono, monospace", color: "#818cf8" }}>
+                          {item.receiptNumber || item.id}
+                        </td>
+                        <td><strong>{item.studentName}</strong></td>
+                        <td style={{ color: "#94a3b8" }}>{item.classCohort || "—"}</td>
+                        <td>{item.invoiceId || "Tuition Fee"}</td>
+                        <td style={{ fontWeight: 700, color: "#34d399" }}>
+                          {item.currency || "GH₵"}{Number(item.amountPaid || 0).toLocaleString("en-US", { minimumFractionDigits: 2 })}
+                        </td>
+                        <td style={{ fontSize: "12px", color: "#cbd5e1" }}>{item.paymentMethod}</td>
+                        <td>
+                          <span className={`sch-badge ${item.status?.includes("Cleared") || item.status === "Paid" ? "sch-badge-success" : item.status?.includes("Overdue") ? "sch-badge-danger" : "sch-badge-warning"}`}>
+                            {item.status || "Paid"}
+                          </span>
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>

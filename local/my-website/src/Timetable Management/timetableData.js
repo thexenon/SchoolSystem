@@ -181,6 +181,44 @@ export const INITIAL_ROOMS = [
     status: "Maintenance",
     assignedCohort: "ICT Faculty",
   },
+  // Oakridge International (SCH-002)
+  {
+    id: "RM-OAK-1",
+    schoolId: "SCH-002",
+    roomName: "Oakridge STEM Hall 1",
+    building: "East Legon STEM Tower",
+    floor: "3rd Floor",
+    capacity: 40,
+    type: "Science Lecture & Lab",
+    facilities: ["Vernier Sensors", "Smart Board", "AC"],
+    status: "Available",
+    assignedCohort: "Form 3 Science Alpha",
+  },
+  {
+    id: "RM-OAK-2",
+    schoolId: "SCH-002",
+    roomName: "Commerce Hall 204",
+    building: "Commerce Wing",
+    floor: "2nd Floor",
+    capacity: 35,
+    type: "Seminar Room",
+    facilities: ["Projector", "Whiteboard"],
+    status: "Available",
+    assignedCohort: "Form 2 Business & Commerce",
+  },
+  // Greenwood High (SCH-003)
+  {
+    id: "RM-GW-1",
+    schoolId: "SCH-003",
+    roomName: "Greenwood Room 104",
+    building: "Main Academic Block",
+    floor: "1st Floor",
+    capacity: 40,
+    type: "Classroom",
+    facilities: ["Smart Projector", "Dual Whiteboards"],
+    status: "Available",
+    assignedCohort: "Grade 9 Alpha",
+  },
 ];
 
 export const INITIAL_TIMETABLE_SLOTS = [
@@ -429,6 +467,56 @@ export const INITIAL_TIMETABLE_SLOTS = [
     roomName: "Classroom 102",
     color: "#06b6d4",
   },
+  // Oakridge International (SCH-002)
+  {
+    id: "SLOT-OAK-101",
+    schoolId: "SCH-002",
+    classCohort: "Form 3 Science Alpha",
+    day: "Monday",
+    periodId: "PER-01",
+    periodNumber: 1,
+    time: "08:00 - 08:50",
+    subject: "IB Higher Level Physics",
+    subjectCode: "IB-PHY-HL",
+    teacherId: "STF-OAK-102",
+    teacherName: "Mr. Mensah",
+    roomId: "RM-OAK-1",
+    roomName: "Oakridge STEM Hall 1",
+    color: "#38bdf8",
+  },
+  {
+    id: "SLOT-OAK-102",
+    schoolId: "SCH-002",
+    classCohort: "Form 2 Business & Commerce",
+    day: "Tuesday",
+    periodId: "PER-02",
+    periodNumber: 2,
+    time: "08:50 - 09:40",
+    subject: "International Business Management",
+    subjectCode: "IB-BUS-SL",
+    teacherId: "STF-OAK-103",
+    teacherName: "Mrs. Appiah",
+    roomId: "RM-OAK-2",
+    roomName: "Commerce Hall 204",
+    color: "#10b981",
+  },
+  // Greenwood High (SCH-003)
+  {
+    id: "SLOT-GW-101",
+    schoolId: "SCH-003",
+    classCohort: "Grade 9 Alpha",
+    day: "Monday",
+    periodId: "PER-01",
+    periodNumber: 1,
+    time: "08:00 - 08:50",
+    subject: "Integrated Mathematics 9",
+    subjectCode: "GW-MTH-09",
+    teacherId: "STF-GW-102",
+    teacherName: "Miss Owusu",
+    roomId: "RM-GW-1",
+    roomName: "Greenwood Room 104",
+    color: "#f59e0b",
+  },
 ];
 
 export const INITIAL_SUBSTITUTE_TEACHERS = [
@@ -538,9 +626,9 @@ export function getRooms(schoolId) {
   try {
     const data = localStorage.getItem(`${ROOMS_KEY}_${targetId}`);
     if (data) return JSON.parse(data);
-    return INITIAL_ROOMS.filter((r) => !r.schoolId || r.schoolId === targetId);
+    return INITIAL_ROOMS.filter((r) => (r.schoolId || "SCH-001") === targetId);
   } catch {
-    return INITIAL_ROOMS.filter((r) => !r.schoolId || r.schoolId === targetId);
+    return INITIAL_ROOMS.filter((r) => (r.schoolId || "SCH-001") === targetId);
   }
 }
 
@@ -554,9 +642,9 @@ export function getTimetableSlots(schoolId) {
   try {
     const data = localStorage.getItem(`${SLOTS_KEY}_${targetId}`);
     if (data) return JSON.parse(data);
-    return INITIAL_TIMETABLE_SLOTS.filter((s) => !s.schoolId || s.schoolId === targetId);
+    return INITIAL_TIMETABLE_SLOTS.filter((s) => (s.schoolId || "SCH-001") === targetId);
   } catch {
-    return INITIAL_TIMETABLE_SLOTS.filter((s) => !s.schoolId || s.schoolId === targetId);
+    return INITIAL_TIMETABLE_SLOTS.filter((s) => (s.schoolId || "SCH-001") === targetId);
   }
 }
 
@@ -570,9 +658,9 @@ export function getSubstitutes(schoolId) {
   try {
     const data = localStorage.getItem(`${SUBSTITUTES_KEY}_${targetId}`);
     if (data) return JSON.parse(data);
-    return INITIAL_SUBSTITUTE_TEACHERS.filter((s) => !s.schoolId || s.schoolId === targetId);
+    return INITIAL_SUBSTITUTE_TEACHERS.filter((s) => (s.schoolId || "SCH-001") === targetId);
   } catch {
-    return INITIAL_SUBSTITUTE_TEACHERS.filter((s) => !s.schoolId || s.schoolId === targetId);
+    return INITIAL_SUBSTITUTE_TEACHERS.filter((s) => (s.schoolId || "SCH-001") === targetId);
   }
 }
 
@@ -586,9 +674,9 @@ export function getSubstituteAssignments(schoolId) {
   try {
     const data = localStorage.getItem(`${ASSIGNMENTS_KEY}_${targetId}`);
     if (data) return JSON.parse(data);
-    return INITIAL_SUBSTITUTE_ASSIGNMENTS.filter((a) => !a.schoolId || a.schoolId === targetId);
+    return INITIAL_SUBSTITUTE_ASSIGNMENTS.filter((a) => (a.schoolId || "SCH-001") === targetId);
   } catch {
-    return INITIAL_SUBSTITUTE_ASSIGNMENTS.filter((a) => !a.schoolId || a.schoolId === targetId);
+    return INITIAL_SUBSTITUTE_ASSIGNMENTS.filter((a) => (a.schoolId || "SCH-001") === targetId);
   }
 }
 

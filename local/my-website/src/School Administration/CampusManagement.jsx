@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import "./SchoolDashboard.css";
 import "./CampusManagement.css";
 import { getActiveSchoolAdmin } from "../Platform Administration/schoolAdminAuth";
+import SchoolTenantBanner from "../components/SchoolTenantBanner";
 
 const INITIAL_CAMPUSES = [
   {
@@ -53,12 +54,51 @@ const INITIAL_CAMPUSES = [
     facilities: ["Junior Music Hall", "Early Learning Center", "Playground & Track", "Sensory Lab"],
     status: "Active",
   },
+  // Oakridge International (SCH-002)
+  {
+    id: "CMP-OAK-01",
+    schoolId: "SCH-002",
+    name: "Oakridge East Legon Main Campus",
+    code: "OAK-LEGON",
+    type: "IB World School Main Campus",
+    head: "Dr. Kwesi Appiah",
+    headRole: "Headmaster & Campus Director",
+    phone: "+233 24 881 2200",
+    address: "14 Lagos Avenue, East Legon, Accra",
+    capacity: 1200,
+    enrolled: 880,
+    classrooms: 34,
+    faculty: 72,
+    facilities: ["STEM Tower", "IB Research Library", "Sports Complex", "Robotics Lab"],
+    status: "Active",
+  },
+  // Greenwood High (SCH-003)
+  {
+    id: "CMP-GW-01",
+    schoolId: "SCH-003",
+    name: "Greenwood Kumasi Central Campus",
+    code: "GW-KMS",
+    type: "Junior & Secondary Campus",
+    head: "Mrs. Grace Mensah",
+    headRole: "Principal",
+    phone: "+233 20 554 9000",
+    address: "42 Harper Road, Adum/Nhyiaeso, Kumasi",
+    capacity: 950,
+    enrolled: 740,
+    classrooms: 28,
+    faculty: 54,
+    facilities: ["ICT Computer Room", "Science Lab", "Assembly Hall", "Football Pitch"],
+    status: "Active",
+  },
 ];
 
 function CampusManagement({ onNavigate }) {
   const activeAdmin = getActiveSchoolAdmin();
+  const schoolId = activeAdmin?.schoolId || "SCH-001";
   const schoolName = activeAdmin?.schoolName || "St. Mary International Academy";
-  const [campuses, setCampuses] = useState(INITIAL_CAMPUSES);
+  const [campuses, setCampuses] = useState(() =>
+    INITIAL_CAMPUSES.filter((c) => (c.schoolId || "SCH-001") === schoolId)
+  );
   const [showAddModal, setShowAddModal] = useState(false);
   const [toastMessage, setToastMessage] = useState(null);
 
@@ -140,6 +180,7 @@ function CampusManagement({ onNavigate }) {
 
   return (
     <div className="sch-page-wrapper">
+      <SchoolTenantBanner />
       {/* Navigation */}
       <nav className="school-nav-bar">
         <div className="school-brand">

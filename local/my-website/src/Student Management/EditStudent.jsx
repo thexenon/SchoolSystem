@@ -6,6 +6,7 @@ import "./EditStudent.css";
 import "../School Administration/SchoolDashboard.css";
 import { getStudents, saveStudents, getStudentById } from "./studentData";
 import { getActiveSchoolAdmin } from "../Platform Administration/schoolAdminAuth";
+import SchoolTenantBanner from "../components/SchoolTenantBanner";
 
 function EditStudent({ onNavigate }) {
   const activeAdmin = getActiveSchoolAdmin();
@@ -13,24 +14,24 @@ function EditStudent({ onNavigate }) {
 
   const allStudents = getStudents();
   const [selectedId, setSelectedId] = useState(
-    () => localStorage.getItem("selected_student_id") || allStudents[0]?.id || "STU-2026-001"
+    () => localStorage.getItem("selected_student_id") || allStudents[0]?.id || ""
   );
 
-  const currentStudent = allStudents.find((s) => s.id === selectedId) || allStudents[0];
+  const currentStudent = allStudents.find((s) => s.id === selectedId) || allStudents[0] || {};
 
   const [form, setForm] = useState({
-    firstName: currentStudent.firstName,
-    lastName: currentStudent.lastName,
-    grade: currentStudent.grade,
-    section: currentStudent.section,
-    campus: currentStudent.campus,
-    rollNumber: currentStudent.rollNumber,
-    status: currentStudent.status,
-    bloodGroup: currentStudent.bloodGroup,
-    allergies: currentStudent.allergies,
-    email: currentStudent.email,
-    phone: currentStudent.phone,
-    address: currentStudent.address,
+    firstName: currentStudent.firstName || "",
+    lastName: currentStudent.lastName || "",
+    grade: currentStudent.grade || "Grade 10",
+    section: currentStudent.section || "",
+    campus: currentStudent.campus || "",
+    rollNumber: currentStudent.rollNumber || "",
+    status: currentStudent.status || "Enrolled",
+    bloodGroup: currentStudent.bloodGroup || "",
+    allergies: currentStudent.allergies || "",
+    email: currentStudent.email || "",
+    phone: currentStudent.phone || "",
+    address: currentStudent.address || "",
   });
 
   const [toastMessage, setToastMessage] = useState(null);
@@ -99,6 +100,7 @@ function EditStudent({ onNavigate }) {
 
   return (
     <div className="stm-page-wrapper">
+      <SchoolTenantBanner />
       {/* Student Nav */}
       <nav className="student-nav-bar">
         <div className="student-brand">

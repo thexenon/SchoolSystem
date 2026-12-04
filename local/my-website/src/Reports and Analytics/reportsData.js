@@ -262,9 +262,9 @@ export function getStoredCustomReports(schoolId) {
   try {
     const raw = localStorage.getItem(`${REPORT_STORAGE_KEY}_${targetId}`);
     if (raw) return JSON.parse(raw);
-    return CUSTOM_SAVED_REPORTS.filter((r) => !r.schoolId || r.schoolId === targetId);
+    return CUSTOM_SAVED_REPORTS.filter((r) => (r.schoolId || "SCH-001") === targetId);
   } catch (e) {
-    return CUSTOM_SAVED_REPORTS.filter((r) => !r.schoolId || r.schoolId === targetId);
+    return CUSTOM_SAVED_REPORTS.filter((r) => (r.schoolId || "SCH-001") === targetId);
   }
 }
 

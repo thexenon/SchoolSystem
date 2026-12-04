@@ -39,7 +39,7 @@ const STUDENT_FEES_CEDI = [
 ];
 
 function StudentPortal({ onNavigate, onLogout }) {
-  const allStudents = getStudents("ALL");
+  const allStudents = getStudents();
   const defaultStudent = allStudents[0] || {
     id: "STU-SMIA-002",
     fullName: "Kwame Mensah",

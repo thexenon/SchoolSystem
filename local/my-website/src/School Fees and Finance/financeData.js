@@ -671,9 +671,20 @@ export function getFeeCategories(targetSchoolId) {
   return all.filter((c) => (c.schoolId || "SCH-001") === currentSchool);
 }
 
-export function saveFeeCategories(list) {
-  localStorage.setItem(CAT_STORAGE_KEY, JSON.stringify(list));
-  window.dispatchEvent(new CustomEvent("financeDataChanged", { detail: { type: "categories", list } }));
+function saveTenantCollection(key, rawGetter, tenantList, eventType, targetSchoolId) {
+  let listToPersist = tenantList;
+  if (targetSchoolId !== "ALL") {
+    const currentSchool = targetSchoolId || getActiveSchoolId() || "SCH-001";
+    const otherSchools = rawGetter().filter((item) => (item.schoolId || "SCH-001") !== currentSchool);
+    const taggedCurrent = tenantList.map((item) => ({ ...item, schoolId: item.schoolId || currentSchool }));
+    listToPersist = [...taggedCurrent, ...otherSchools];
+  }
+  localStorage.setItem(key, JSON.stringify(listToPersist));
+  window.dispatchEvent(new CustomEvent("financeDataChanged", { detail: { type: eventType, list: tenantList } }));
+}
+
+export function saveFeeCategories(list, targetSchoolId) {
+  saveTenantCollection(CAT_STORAGE_KEY, getAllFeeCategoriesRaw, list, "categories", targetSchoolId);
 }
 
 export function getAllFeeStructuresRaw() {
@@ -692,9 +703,8 @@ export function getFeeStructures(targetSchoolId) {
   return all.filter((s) => (s.schoolId || "SCH-001") === currentSchool);
 }
 
-export function saveFeeStructures(list) {
-  localStorage.setItem(STR_STORAGE_KEY, JSON.stringify(list));
-  window.dispatchEvent(new CustomEvent("financeDataChanged", { detail: { type: "structures", list } }));
+export function saveFeeStructures(list, targetSchoolId) {
+  saveTenantCollection(STR_STORAGE_KEY, getAllFeeStructuresRaw, list, "structures", targetSchoolId);
 }
 
 export function getAllInvoicesRaw() {
@@ -713,9 +723,8 @@ export function getInvoices(targetSchoolId) {
   return all.filter((inv) => (inv.schoolId || "SCH-001") === currentSchool);
 }
 
-export function saveInvoices(list) {
-  localStorage.setItem(INV_STORAGE_KEY, JSON.stringify(list));
-  window.dispatchEvent(new CustomEvent("financeDataChanged", { detail: { type: "invoices", list } }));
+export function saveInvoices(list, targetSchoolId) {
+  saveTenantCollection(INV_STORAGE_KEY, getAllInvoicesRaw, list, "invoices", targetSchoolId);
 }
 
 export function getAllPaymentsRaw() {
@@ -734,9 +743,8 @@ export function getPayments(targetSchoolId) {
   return all.filter((p) => (p.schoolId || "SCH-001") === currentSchool);
 }
 
-export function savePayments(list) {
-  localStorage.setItem(PAY_STORAGE_KEY, JSON.stringify(list));
-  window.dispatchEvent(new CustomEvent("financeDataChanged", { detail: { type: "payments", list } }));
+export function savePayments(list, targetSchoolId) {
+  saveTenantCollection(PAY_STORAGE_KEY, getAllPaymentsRaw, list, "payments", targetSchoolId);
 }
 
 export function getAllDiscountsRaw() {
@@ -755,9 +763,8 @@ export function getDiscounts(targetSchoolId) {
   return all.filter((d) => (d.schoolId || "SCH-001") === currentSchool);
 }
 
-export function saveDiscounts(list) {
-  localStorage.setItem(DSC_STORAGE_KEY, JSON.stringify(list));
-  window.dispatchEvent(new CustomEvent("financeDataChanged", { detail: { type: "discounts", list } }));
+export function saveDiscounts(list, targetSchoolId) {
+  saveTenantCollection(DSC_STORAGE_KEY, getAllDiscountsRaw, list, "discounts", targetSchoolId);
 }
 
 export function getAllRefundsRaw() {
@@ -776,9 +783,8 @@ export function getRefunds(targetSchoolId) {
   return all.filter((r) => (r.schoolId || "SCH-001") === currentSchool);
 }
 
-export function saveRefunds(list) {
-  localStorage.setItem(REF_STORAGE_KEY, JSON.stringify(list));
-  window.dispatchEvent(new CustomEvent("financeDataChanged", { detail: { type: "refunds", list } }));
+export function saveRefunds(list, targetSchoolId) {
+  saveTenantCollection(REF_STORAGE_KEY, getAllRefundsRaw, list, "refunds", targetSchoolId);
 }
 
 export function getAllReconciliationsRaw() {
@@ -797,7 +803,6 @@ export function getReconciliations(targetSchoolId) {
   return all.filter((rec) => (rec.schoolId || "SCH-001") === currentSchool);
 }
 
-export function saveReconciliations(list) {
-  localStorage.setItem(REC_STORAGE_KEY, JSON.stringify(list));
-  window.dispatchEvent(new CustomEvent("financeDataChanged", { detail: { type: "reconciliations", list } }));
+export function saveReconciliations(list, targetSchoolId) {
+  saveTenantCollection(REC_STORAGE_KEY, getAllReconciliationsRaw, list, "reconciliations", targetSchoolId);
 }

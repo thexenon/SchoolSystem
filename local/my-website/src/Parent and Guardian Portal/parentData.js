@@ -27,6 +27,34 @@ export const INITIAL_PARENTS = [
     emergencyContact: "+233 20 551 2299",
     linkedStudentIds: ["STU-SMIA-004"],
   },
+  // Oakridge International (SCH-002)
+  {
+    id: "PAR-OAK-001",
+    schoolId: "SCH-002",
+    fullName: "Mr. Kofi Annan Sr.",
+    relationship: "Father & Legal Guardian",
+    email: "k.annan@oakridgeparent.gh",
+    phone: "+233 24 880 1100",
+    occupation: "Senior Civil Architect",
+    address: "East Legon Residential, Accra",
+    preferredContact: "SMS & Email",
+    emergencyContact: "+233 24 880 1101",
+    linkedStudentIds: ["STU-OAK-001"],
+  },
+  // Greenwood High (SCH-003)
+  {
+    id: "PAR-GW-001",
+    schoolId: "SCH-003",
+    fullName: "Mrs. Efua Badu",
+    relationship: "Mother & Legal Guardian",
+    email: "efua.badu@gmail.com",
+    phone: "+233 20 771 3300",
+    occupation: "Pharmacist",
+    address: "Nhyiaeso, Kumasi",
+    preferredContact: "WhatsApp",
+    emergencyContact: "+233 20 771 3301",
+    linkedStudentIds: ["STU-GW-001"],
+  },
 ];
 
 export const LINKED_CHILDREN = [
@@ -113,6 +141,66 @@ export const LINKED_CHILDREN = [
     balanceDue: 3600.0,
     feeStatus: "Partial Payment",
     avatar: "AS",
+  },
+  // Oakridge International (SCH-002)
+  {
+    id: "STU-OAK-001",
+    schoolId: "SCH-002",
+    parentId: "PAR-OAK-001",
+    fullName: "Kofi Annan Jr.",
+    firstName: "Kofi",
+    lastName: "Annan Jr.",
+    gender: "Male",
+    dateOfBirth: "2008-11-03",
+    bloodGroup: "O+",
+    allergies: "None",
+    classCohort: "Form 3 Science Alpha",
+    rollNumber: "OAK-3A-01",
+    academicTrack: "IB STEM Diploma Track",
+    campus: "Oakridge East Legon Campus",
+    residentialStatus: "Day Student",
+    formTutor: "Mr. Mensah",
+    tutorEmail: "mensah@oakridge.edu.gh",
+    gpa: "3.91",
+    classRank: "1st of 28 Students",
+    attendanceRate: 98.0,
+    totalAbsences: 1,
+    unexcusedAbsences: 0,
+    termBillNet: 7200.0,
+    amountPaid: 7200.0,
+    balanceDue: 0.0,
+    feeStatus: "Paid in Full",
+    avatar: "KA",
+  },
+  // Greenwood High (SCH-003)
+  {
+    id: "STU-GW-001",
+    schoolId: "SCH-003",
+    parentId: "PAR-GW-001",
+    fullName: "Esi Badu",
+    firstName: "Esi",
+    lastName: "Badu",
+    gender: "Female",
+    dateOfBirth: "2011-05-17",
+    bloodGroup: "A+",
+    allergies: "None",
+    classCohort: "Grade 9 Alpha",
+    rollNumber: "GW-9A-03",
+    academicTrack: "BECE Core STEM",
+    campus: "Greenwood Kumasi Campus",
+    residentialStatus: "Day Student",
+    formTutor: "Miss Owusu",
+    tutorEmail: "owusu@greenwood.edu.gh",
+    gpa: "3.86",
+    classRank: "2nd of 31 Students",
+    attendanceRate: 97.5,
+    totalAbsences: 1,
+    unexcusedAbsences: 0,
+    termBillNet: 2800.0,
+    amountPaid: 2800.0,
+    balanceDue: 0.0,
+    feeStatus: "Paid in Full",
+    avatar: "EB",
   },
 ];
 
@@ -281,9 +369,10 @@ export function getActiveParent(schoolId) {
   const targetId = schoolId || getActiveSchoolId();
   try {
     const data = localStorage.getItem(`${PARENT_KEY}_${targetId}`);
-    return data ? JSON.parse(data) : INITIAL_PARENTS[0];
+    if (data) return JSON.parse(data);
+    return INITIAL_PARENTS.find((p) => (p.schoolId || "SCH-001") === targetId) || null;
   } catch {
-    return INITIAL_PARENTS[0];
+    return INITIAL_PARENTS.find((p) => (p.schoolId || "SCH-001") === targetId) || null;
   }
 }
 
@@ -292,13 +381,20 @@ export function saveActiveParent(parent, schoolId) {
   localStorage.setItem(`${PARENT_KEY}_${targetId}`, JSON.stringify(parent));
 }
 
+export function getLinkedChildren(schoolId) {
+  const targetId = schoolId || getActiveSchoolId();
+  return LINKED_CHILDREN.filter((c) => (c.schoolId || "SCH-001") === targetId);
+}
+
 export function getActiveChildId(schoolId) {
   const targetId = schoolId || getActiveSchoolId();
   try {
     const id = localStorage.getItem(`${ACTIVE_CHILD_KEY}_${targetId}`);
-    return id || "STU-SMIA-001";
+    if (id) return id;
+    const children = getLinkedChildren(targetId);
+    return children[0]?.id || "";
   } catch {
-    return "STU-SMIA-001";
+    return "";
   }
 }
 
@@ -312,9 +408,9 @@ export function getParentEnquiries(schoolId) {
   try {
     const data = localStorage.getItem(`${ENQUIRIES_KEY}_${targetId}`);
     if (data) return JSON.parse(data);
-    return PARENT_ENQUIRIES.filter((e) => !e.schoolId || e.schoolId === targetId);
+    return PARENT_ENQUIRIES.filter((e) => (e.schoolId || "SCH-001") === targetId);
   } catch {
-    return PARENT_ENQUIRIES.filter((e) => !e.schoolId || e.schoolId === targetId);
+    return PARENT_ENQUIRIES.filter((e) => (e.schoolId || "SCH-001") === targetId);
   }
 }
 

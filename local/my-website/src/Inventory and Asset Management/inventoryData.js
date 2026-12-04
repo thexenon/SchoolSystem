@@ -111,6 +111,44 @@ export const INITIAL_INVENTORY_ITEMS = [
     lastRestocked: "2026-10-15",
     description: "75% isopropyl alcohol hospital-grade disinfectant for campus hygiene refill stations.",
   },
+  {
+    id: "INV-OAK-001",
+    schoolId: "SCH-002",
+    name: "IB Graph Paper & Scientific Answer Booklets",
+    category: "Classroom Stationery",
+    sku: "OAK-IB-ANS200",
+    quantityOnHand: 220,
+    unitOfMeasure: "Packs",
+    reorderLevel: 50,
+    unitCostCedi: 55.0,
+    unitCostFormatted: "GH₵55.00",
+    totalValueCedi: 12100.0,
+    location: "Oakridge East Legon Store",
+    supplierId: "SUP-OAK-01",
+    supplierName: "Legon Lab & Stem Instruments Ltd",
+    status: "In Stock",
+    lastRestocked: "2026-11-10",
+    description: "Official lined and graph booklets for IB Physics and Mathematics papers.",
+  },
+  {
+    id: "INV-GW-001",
+    schoolId: "SCH-003",
+    name: "Greenwood Exercise Books (80-Page Ruled Carton)",
+    category: "Classroom Stationery",
+    sku: "GW-EX-80PG",
+    quantityOnHand: 95,
+    unitOfMeasure: "Cartons",
+    reorderLevel: 25,
+    unitCostCedi: 140.0,
+    unitCostFormatted: "GH₵140.00",
+    totalValueCedi: 13300.0,
+    location: "Kumasi Campus Central Store",
+    supplierId: "SUP-GW-01",
+    supplierName: "Kumasi Central Bookshop & Press",
+    status: "In Stock",
+    lastRestocked: "2026-11-08",
+    description: "Branded Greenwood High exercise books for JHS students.",
+  },
 ];
 
 export const INITIAL_ASSETS = [
@@ -203,6 +241,44 @@ export const INITIAL_ASSETS = [
     status: "Under Maintenance",
     warrantyExpiry: "2026-06-12",
     lastAudited: "2026-11-14",
+  },
+  {
+    id: "AST-OAK-001",
+    schoolId: "SCH-002",
+    assetTag: "OAK-LAB-2026-01",
+    name: "Vernier Optical Physics Kit (20-Set)",
+    category: "Laboratory Equipment",
+    brandModel: "Vernier LabQuest 3",
+    serialNumber: "VLQ-99210-GH",
+    purchaseDate: "2026-02-15",
+    purchaseCostCedi: 42000.0,
+    currentValueCedi: 39500.0,
+    department: "Oakridge Sciences & Engineering",
+    location: "STEM Tower - Physics Lab 3",
+    custodian: "Mr. Mensah",
+    condition: "Good",
+    status: "In Use",
+    warrantyExpiry: "2028-02-15",
+    lastAudited: "2026-11-10",
+  },
+  {
+    id: "AST-GW-001",
+    schoolId: "SCH-003",
+    assetTag: "GW-ICT-2026-01",
+    name: "HP ProBook 450 ICT Lab Fleet (25 Units)",
+    category: "IT & Computers",
+    brandModel: "HP ProBook 450 G10",
+    serialNumber: "HP-GW-450-LOT1",
+    purchaseDate: "2026-03-01",
+    purchaseCostCedi: 112500.0,
+    currentValueCedi: 105000.0,
+    department: "Greenwood Core Studies",
+    location: "Greenwood Computer Room",
+    custodian: "Mr. Asante",
+    condition: "Good",
+    status: "In Use",
+    warrantyExpiry: "2028-03-01",
+    lastAudited: "2026-11-05",
   },
 ];
 
@@ -313,6 +389,34 @@ export const INITIAL_SUPPLIERS = [
     status: "Active",
     rating: 4.6,
     totalOrdersCedi: 18400.0,
+  },
+  {
+    id: "SUP-OAK-01",
+    schoolId: "SCH-002",
+    name: "Legon Lab & Stem Instruments Ltd",
+    contactPerson: "Samuel Boateng",
+    phone: "+233 24 881 1190",
+    email: "sales@legonlab.com.gh",
+    address: "East Legon Link, Accra",
+    category: "IB Laboratory Equipment",
+    paymentTerms: "Net 30 Days (GH₵)",
+    status: "Active",
+    rating: 4.8,
+    totalOrdersCedi: 24500.0,
+  },
+  {
+    id: "SUP-GW-01",
+    schoolId: "SCH-003",
+    name: "Kumasi Central Bookshop & Press",
+    contactPerson: "Abena Asante",
+    phone: "+233 20 554 7712",
+    email: "supply@kumasibookshop.com",
+    address: "Adum Commercial St, Kumasi",
+    category: "Books & Stationery",
+    paymentTerms: "Immediate via MoMo",
+    status: "Active",
+    rating: 4.5,
+    totalOrdersCedi: 12000.0,
   },
 ];
 
@@ -433,9 +537,9 @@ export function getInventoryItems(schoolId) {
   try {
     const raw = localStorage.getItem(`${ITEMS_KEY}_${targetId}`);
     if (raw) return JSON.parse(raw);
-    return INITIAL_INVENTORY_ITEMS.filter((i) => !i.schoolId || i.schoolId === targetId);
+    return INITIAL_INVENTORY_ITEMS.filter((i) => (i.schoolId || "SCH-001") === targetId);
   } catch {
-    return INITIAL_INVENTORY_ITEMS.filter((i) => !i.schoolId || i.schoolId === targetId);
+    return INITIAL_INVENTORY_ITEMS.filter((i) => (i.schoolId || "SCH-001") === targetId);
   }
 }
 
@@ -450,9 +554,9 @@ export function getAssets(schoolId) {
   try {
     const raw = localStorage.getItem(`${ASSETS_KEY}_${targetId}`);
     if (raw) return JSON.parse(raw);
-    return INITIAL_ASSETS.filter((a) => !a.schoolId || a.schoolId === targetId);
+    return INITIAL_ASSETS.filter((a) => (a.schoolId || "SCH-001") === targetId);
   } catch {
-    return INITIAL_ASSETS.filter((a) => !a.schoolId || a.schoolId === targetId);
+    return INITIAL_ASSETS.filter((a) => (a.schoolId || "SCH-001") === targetId);
   }
 }
 
@@ -467,9 +571,9 @@ export function getStockMovements(schoolId) {
   try {
     const raw = localStorage.getItem(`${MOVEMENTS_KEY}_${targetId}`);
     if (raw) return JSON.parse(raw);
-    return INITIAL_STOCK_MOVEMENTS.filter((m) => !m.schoolId || m.schoolId === targetId);
+    return INITIAL_STOCK_MOVEMENTS.filter((m) => (m.schoolId || "SCH-001") === targetId);
   } catch {
-    return INITIAL_STOCK_MOVEMENTS.filter((m) => !m.schoolId || m.schoolId === targetId);
+    return INITIAL_STOCK_MOVEMENTS.filter((m) => (m.schoolId || "SCH-001") === targetId);
   }
 }
 
@@ -484,9 +588,9 @@ export function getSuppliers(schoolId) {
   try {
     const raw = localStorage.getItem(`${SUPPLIERS_KEY}_${targetId}`);
     if (raw) return JSON.parse(raw);
-    return INITIAL_SUPPLIERS.filter((s) => !s.schoolId || s.schoolId === targetId);
+    return INITIAL_SUPPLIERS.filter((s) => (s.schoolId || "SCH-001") === targetId);
   } catch {
-    return INITIAL_SUPPLIERS.filter((s) => !s.schoolId || s.schoolId === targetId);
+    return INITIAL_SUPPLIERS.filter((s) => (s.schoolId || "SCH-001") === targetId);
   }
 }
 
@@ -501,9 +605,9 @@ export function getPurchaseRequests(schoolId) {
   try {
     const raw = localStorage.getItem(`${PR_KEY}_${targetId}`);
     if (raw) return JSON.parse(raw);
-    return INITIAL_PURCHASE_REQUESTS.filter((p) => !p.schoolId || p.schoolId === targetId);
+    return INITIAL_PURCHASE_REQUESTS.filter((p) => (p.schoolId || "SCH-001") === targetId);
   } catch {
-    return INITIAL_PURCHASE_REQUESTS.filter((p) => !p.schoolId || p.schoolId === targetId);
+    return INITIAL_PURCHASE_REQUESTS.filter((p) => (p.schoolId || "SCH-001") === targetId);
   }
 }
 
@@ -518,9 +622,9 @@ export function getMaintenanceRecords(schoolId) {
   try {
     const raw = localStorage.getItem(`${MNT_KEY}_${targetId}`);
     if (raw) return JSON.parse(raw);
-    return INITIAL_MAINTENANCE_RECORDS.filter((m) => !m.schoolId || m.schoolId === targetId);
+    return INITIAL_MAINTENANCE_RECORDS.filter((m) => (m.schoolId || "SCH-001") === targetId);
   } catch {
-    return INITIAL_MAINTENANCE_RECORDS.filter((m) => !m.schoolId || m.schoolId === targetId);
+    return INITIAL_MAINTENANCE_RECORDS.filter((m) => (m.schoolId || "SCH-001") === targetId);
   }
 }
 

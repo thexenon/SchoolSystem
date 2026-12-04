@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import "./SchoolDashboard.css";
 import "./SchoolSettings.css";
 import { getActiveSchoolAdmin } from "../Platform Administration/schoolAdminAuth";
+import SchoolTenantBanner from "../components/SchoolTenantBanner";
 
 const DEFAULT_GRADING_SCALE = [
   { grade: "A+", minScore: 97, maxScore: 100, gpa: "4.00", remark: "Exceptional Mastery" },
@@ -57,6 +58,7 @@ function SchoolSettings({ onNavigate }) {
 
   return (
     <div className="sch-page-wrapper">
+      <SchoolTenantBanner />
       {/* Navigation */}
       <nav className="school-nav-bar">
         <div className="school-brand">

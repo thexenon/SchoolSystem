@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { BrowserRouter, Routes, Route, useNavigate } from "react-router-dom";
-import { SchoolTenantProvider } from "./context/SchoolTenantContext";
+import { SchoolTenantProvider, useSchoolTenant } from "./context/SchoolTenantContext";
 import Homepage from "./homepage";
 import {
   Login,
@@ -284,12 +284,13 @@ function SchoolLoginWrapper() {
   );
 }
 
-function App() {
+function TenantScopedRoutes() {
+  const tenant = useSchoolTenant();
+  const activeSchoolKey = tenant?.currentSchoolId || "SCH-001";
+
   return (
-    <BrowserRouter>
-      <SchoolTenantProvider>
-        <Routes>
-        <Route path="/" element={<Homepage />} />
+    <Routes key={activeSchoolKey}>
+      <Route path="/" element={<Homepage />} />
         <Route path="/home" element={<Homepage />} />
         <Route path="/login" element={<ScreenWrapper Component={Login} />} />
         <Route path="/forgot-password" element={<ScreenWrapper Component={ForgotPassword} />} />
@@ -474,10 +475,17 @@ function App() {
         <Route path="/system-health" element={<ScreenWrapper Component={SystemHealth} />} />
         <Route path="/data-management" element={<ScreenWrapper Component={DataManagement} />} />
       </Routes>
+  );
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <SchoolTenantProvider>
+        <TenantScopedRoutes />
       </SchoolTenantProvider>
     </BrowserRouter>
   );
 }
-
 
 export default App;

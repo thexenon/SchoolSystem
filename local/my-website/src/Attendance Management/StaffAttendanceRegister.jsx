@@ -2,12 +2,13 @@ import React, { useState, useEffect } from "react";
 import AttendanceNav from "./AttendanceNav";
 import "./StaffAttendanceRegister.css";
 import { getStaffAttendance } from "./attendanceData";
-import { DEPARTMENTS_LIST } from "../Academic Structure/academicData";
+import { getDepartments } from "../Academic Structure/academicData";
 import SpinningWordsBackground from "../components/SpinningWordsBackground";
 import MotivationQuoteWidget from "../components/MotivationQuoteWidget";
 
 export default function StaffAttendanceRegister({ onNavigate }) {
   const [staffRecords, setStaffRecords] = useState(() => getStaffAttendance());
+  const [departmentsList, setDepartmentsList] = useState(() => getDepartments());
   const [searchQuery, setSearchQuery] = useState("");
   const [deptFilter, setDeptFilter] = useState("ALL");
   const [statusFilter, setStatusFilter] = useState("ALL");
@@ -17,6 +18,8 @@ export default function StaffAttendanceRegister({ onNavigate }) {
   useEffect(() => {
     const handleSchoolChanged = () => {
       setStaffRecords(getStaffAttendance());
+      setDepartmentsList(getDepartments());
+      setDeptFilter("ALL");
     };
     window.addEventListener("activeSchoolChanged", handleSchoolChanged);
     return () => window.removeEventListener("activeSchoolChanged", handleSchoolChanged);
@@ -182,7 +185,7 @@ export default function StaffAttendanceRegister({ onNavigate }) {
             onChange={(e) => setDeptFilter(e.target.value)}
           >
             <option value="ALL">All Departments</option>
-            {DEPARTMENTS_LIST.map((d) => (
+            {departmentsList.map((d) => (
               <option key={d.id} value={d.name}>
                 {d.name}
               </option>
@@ -376,7 +379,7 @@ export default function StaffAttendanceRegister({ onNavigate }) {
                     setFormData({ ...formData, department: e.target.value })
                   }
                 >
-                  {DEPARTMENTS_LIST.map((d) => (
+                  {departmentsList.map((d) => (
                     <option key={d.id} value={d.name}>
                       {d.name}
                     </option>
